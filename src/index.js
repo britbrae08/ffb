@@ -16,10 +16,7 @@ async function register(request, env) {
   if (!name || name.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || !phone || phone.length > 30 || data.resourceConsent !== true) {
    return Response.json({error:"Please check your details and agree to the email delivery terms."},{status:400});
   }
-  const adminEmail = env.ADMIN_EMAIL || "kroller@imsda.org";
-  if (!env.RESEND_API_KEY || !env.FROM_EMAIL) {
-   return Response.json({error:"Registration is not fully configured yet. Please try again later."},{status:503});
-  }
+  const adminEmail = "kroller@imsda.org";
   const submittedFields = Object.entries(data)
    .filter(([key]) => key !== "website")
    .map(([key, value]) => {
