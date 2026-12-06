@@ -16,13 +16,21 @@ async function register(request, env) {
   if (!name || name.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || !phone || phone.length > 30 || data.resourceConsent !== true) {
    return Response.json({error:"Please check your details and agree to the email delivery terms."},{status:400});
   }
-  if (!env.RESEND_API_KEY || !env.ADMIN_EMAIL || !env.FROM_EMAIL) {
+  const adminEmail = env.ADMIN_EMAIL || "kroller@imsda.org";
+  if (!env.RESEND_API_KEY || !env.FROM_EMAIL) {
    return Response.json({error:"Registration is not fully configured yet. Please try again later."},{status:503});
   }
-  const adminHtml = `<h2>New Financial Freedom Blueprint registration</h2><p><b>Name:</b> ${escapeHtml(name)}</p><p><b>Email:</b> ${escapeHtml(email)}</p><p><b>Phone:</b> ${escapeHtml(phone)}</p><p><b>Combined email and SMS consent:</b> Yes (required checkbox accepted)</p>`;
+  const submittedFields = Object.entries(data)
+   .filter(([key]) => key !== "website")
+   .map(([key, value]) => {
+    const label = key.replace(/([A-Z])/g, " $1").replace(/^./, c => c.toUpperCase());
+    const displayValue = key === "resourceConsent" && value === true ? "Yes — required checkbox accepted" : String(value ?? "");
+    return `<tr><th align="left" style="padding:8px;border-bottom:1px solid #ddd">${escapeHtml(label)}</th><td style="padding:8px;border-bottom:1px solid #ddd">${escapeHtml(displayValue)}</td></tr>`;
+   }).join("");
+  const adminHtml = `<h2>New Financial Freedom Blueprint registration</h2><p>A new person submitted the registration form. Their submitted information is below:</p><table style="border-collapse:collapse;width:100%">${submittedFields}</table>`;
   const welcomeHtml = `<h2>Your Financial Freedom Blueprint</h2><p>Hello ${escapeHtml(name)},</p><p>Thank you for requesting the Financial Freedom Blueprint. Your workbook is ready to access.</p><p><a href="${new URL("/blueprint/", request.url).href}">Open your Blueprint access page</a></p><p>You are receiving this message because you requested the Financial Freedom Blueprint.</p>`;
   const sends = await Promise.all([
-   sendEmail(env, env.ADMIN_EMAIL, "New FFB registration", adminHtml),
+   sendEmail(env, adminEmail, "New FFB registration", adminHtml),
    sendEmail(env, email, "Your Financial Freedom Blueprint", welcomeHtml)
   ]);
   if (sends.some(r => !r.ok)) return Response.json({error:"We couldn't send the confirmation email. Please try again."},{status:502});
