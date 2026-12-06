@@ -19,7 +19,7 @@ async function register(request, env) {
   if (!env.RESEND_API_KEY || !env.ADMIN_EMAIL || !env.FROM_EMAIL) {
    return Response.json({error:"Registration is not fully configured yet. Please try again later."},{status:503});
   }
-  const adminHtml = `<h2>New Financial Freedom Blueprint registration</h2><p><b>Name:</b> ${escapeHtml(name)}</p><p><b>Email:</b> ${escapeHtml(email)}</p><p><b>Phone:</b> ${escapeHtml(phone)}</p><p><b>Ongoing email updates consent:</b> ${data.emailConsent === true ? "Yes" : "No"}</p><p><b>SMS consent:</b> ${data.smsConsent === true ? "Yes" : "No"}</p>`;
+  const adminHtml = `<h2>New Financial Freedom Blueprint registration</h2><p><b>Name:</b> ${escapeHtml(name)}</p><p><b>Email:</b> ${escapeHtml(email)}</p><p><b>Phone:</b> ${escapeHtml(phone)}</p><p><b>Combined email and SMS consent:</b> Yes (required checkbox accepted)</p>`;
   const welcomeHtml = `<h2>Your Financial Freedom Blueprint</h2><p>Hello ${escapeHtml(name)},</p><p>Thank you for requesting the Financial Freedom Blueprint. Your workbook is ready to access.</p><p><a href="${new URL("/blueprint/", request.url).href}">Open your Blueprint access page</a></p><p>You are receiving this message because you requested the Financial Freedom Blueprint.</p>`;
   const sends = await Promise.all([
    sendEmail(env, env.ADMIN_EMAIL, "New FFB registration", adminHtml),
