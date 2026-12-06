@@ -1,6 +1,5 @@
-// Public Supabase project settings only. The anon key is designed for browser use.
-// Never put a Supabase service_role key or other secret in this file.
+// Public Supabase project settings only. Never put a secret or service_role key here.
 window.FFB_SUPABASE = {
-  url: "YOUR_SUPABASE_PROJECT_URL",
-  anonKey: "YOUR_SUPABASE_ANON_PUBLIC_KEY"
+  url: "https://fscusstgmlnzimmnqehe.supabase.co",
+  anonKey: "sb_publishable__JXLYr0sVl1hnvQcWZvepA_IfzfbTLC"
 };
