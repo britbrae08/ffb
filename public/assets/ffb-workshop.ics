@@ -1,0 +1,13 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//The FFB//Financial Freedom Blueprint//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:ffb-workshop-20270404T190000@theffb.com
+DTSTAMP:20261206T080000Z
+DTSTART;TZID=America/Chicago:20270404T190000
+SUMMARY:Financial Freedom Blueprint Workshop
+DESCRIPTION:Join fellow Seventh-day Adventists from the Iowa-Missouri Conference for the Financial Freedom Blueprint live Zoom workshop. Zoom access details will be sent by email.
+LOCATION:Online via Zoom - access details to follow
+END:VEVENT
+END:VCALENDAR
