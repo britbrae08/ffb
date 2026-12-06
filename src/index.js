@@ -13,14 +13,14 @@ async function register(request, env) {
   const email = String(data.email || "").trim().toLowerCase();
   const phone = String(data.phone || "").trim();
   if (data.website) return Response.json({ok:true,redirectUrl:"/blueprint/"});
-  if (!name || name.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || !phone || phone.length > 30 || data.emailConsent !== true) {
+  if (!name || name.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || !phone || phone.length > 30 || data.resourceConsent !== true) {
    return Response.json({error:"Please check your details and agree to the email delivery terms."},{status:400});
   }
   if (!env.RESEND_API_KEY || !env.ADMIN_EMAIL || !env.FROM_EMAIL) {
    return Response.json({error:"Registration is not fully configured yet. Please try again later."},{status:503});
   }
-  const adminHtml = `<h2>New Financial Freedom Blueprint registration</h2><p><b>Name:</b> ${escapeHtml(name)}</p><p><b>Email:</b> ${escapeHtml(email)}</p><p><b>Phone:</b> ${escapeHtml(phone)}</p><p><b>Email updates consent:</b> Yes</p><p><b>SMS consent:</b> ${data.smsConsent === true ? "Yes" : "No"}</p>`;
-  const welcomeHtml = `<h2>Your Financial Freedom Blueprint</h2><p>Hello ${escapeHtml(name)},</p><p>Thank you for requesting the Financial Freedom Blueprint. Your workbook is ready to access.</p><p><a href="${new URL("/blueprint/", request.url).href}">Open your Blueprint access page</a></p><p>You can unsubscribe from future emails using the unsubscribe link included in our email communications.</p>`;
+  const adminHtml = `<h2>New Financial Freedom Blueprint registration</h2><p><b>Name:</b> ${escapeHtml(name)}</p><p><b>Email:</b> ${escapeHtml(email)}</p><p><b>Phone:</b> ${escapeHtml(phone)}</p><p><b>Ongoing email updates consent:</b> ${data.emailConsent === true ? "Yes" : "No"}</p><p><b>SMS consent:</b> ${data.smsConsent === true ? "Yes" : "No"}</p>`;
+  const welcomeHtml = `<h2>Your Financial Freedom Blueprint</h2><p>Hello ${escapeHtml(name)},</p><p>Thank you for requesting the Financial Freedom Blueprint. Your workbook is ready to access.</p><p><a href="${new URL("/blueprint/", request.url).href}">Open your Blueprint access page</a></p><p>You are receiving this message because you requested the Financial Freedom Blueprint.</p>`;
   const sends = await Promise.all([
    sendEmail(env, env.ADMIN_EMAIL, "New FFB registration", adminHtml),
    sendEmail(env, email, "Your Financial Freedom Blueprint", welcomeHtml)
