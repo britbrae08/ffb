@@ -66,7 +66,7 @@ document.addEventListener('click',async e=>{
 },true);
 async function restore(next){
  const generation=++epoch;clearTimeout(timer);loaded=false;checking=false;pending.clear();user=next;progressBusy=false;lock(true);clearFields();setComplete(false);retry.hidden=true;
- btn.textContent=user?'Your Account':'Sign In to Save Your Progress';
+ btn.textContent=user?'Your Account':'Sign In to Save Your Progress';window.dispatchEvent(new CustomEvent('ffb-study-session',{detail:{client,user}}));
  if(!user){say('Sign in to save answers. You can read the lesson without an account.');complete.disabled=true;return;}
  if(dialog.open)dialog.close();say('Loading your saved answers…');
  try{
@@ -79,6 +79,7 @@ async function restore(next){
  }catch{if(generation===epoch){say('Could not load your saved answers. Editing is disabled to protect your existing work.');retry.hidden=false;}}
 }
 (async()=>{try{
+ await import('/assets/lesson-study.js');
  const cfg=window.FFB_SUPABASE;
  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
  client=createClient(cfg.url,cfg.anonKey);
