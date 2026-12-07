@@ -1,4 +1,4 @@
-// New registration handler. Activate only after the SQL and secrets are configured.
+// Registration handler: server-side Supabase storage and Google Workspace notifications.
 const SUPABASE_URL = 'https://fscusstgmlnzimnmqehe.supabase.co';
 const CONSENT_VERSION = '2026-12-06';
 export async function registerWithWorkspace(request, env) {
@@ -23,7 +23,8 @@ export async function registerWithWorkspace(request, env) {
     const response=await fetch(env.FFB_MAIL_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret:env.FFB_MAIL_SECRET,kind,id:record.id,created_at:record.created_at,name,email,phone}),redirect:'follow',signal:AbortSignal.timeout(25000)});
     if(!response.ok||!(await response.json()).ok)return false;
     const field=kind==='admin'?'admin_notified_at':'welcome_sent_at';
-    await fetch(endpoint+'?id=eq.'+encodeURIComponent(record.id),{method:'PATCH',headers,body:JSON.stringify({[field]:new Date().toISOString()})});
+    const updated=await fetch(endpoint+'?id=eq.'+encodeURIComponent(record.id),{method:'PATCH',headers,body:JSON.stringify({[field]:new Date().toISOString()})});
+    if(!updated.ok)console.warn('FFB email status update failed',record.id,kind);
     return true;
    }catch{return false;}
   }
