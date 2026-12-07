@@ -7,6 +7,8 @@ UID:ffb-workshop-20270405T190000@theffb.com
 DTSTAMP:20261206T190800Z
 SEQUENCE:1
 DTSTART:20270406T000000Z
+DTEND:20270406T010000Z
+RRULE:FREQ=WEEKLY;COUNT=7
 SUMMARY:Financial Freedom Blueprint Workshop
 DESCRIPTION:Join fellow Seventh-day Adventists from the Iowa-Missouri Conference for the Financial Freedom Blueprint live Zoom workshop. Zoom access details will be sent by email.
 LOCATION:Online via Zoom - access details to follow
