@@ -13,7 +13,7 @@ function doPost(e) {
     if (data.kind === 'admin') {
       MailApp.sendEmail({to:'kal@theffb.com',subject:'New Financial Freedom Blueprint registration',body:'Name: '+name+'\nEmail: '+email+'\nPhone: '+phone+'\nRegistration ID: '+String(data.id)+'\nRegistration date (UTC): '+String(data.created_at)+'\nEmail and SMS consent: accepted',name:'Financial Freedom Blueprint'});
     } else if (data.kind === 'welcome') {
-      MailApp.sendEmail({to:email,subject:'Your Financial Freedom Blueprint',body:'Hello '+name+',\n\nThank you for requesting the Financial Freedom Blueprint. Access your free workbook here:\nhttps://theffb.com/blueprint/\n\nFinancial Freedom Blueprint\nYou received this email because you requested the Blueprint.',name:'Financial Freedom Blueprint'});
+      MailApp.sendEmail({to:email,subject:'Your Financial Freedom Blueprint',body:'Hello '+name+',\n\nThank you for requesting the Financial Freedom Blueprint. Access your free workbook here:\nhttps://theffb.com/welcome/\n\nFinancial Freedom Blueprint\nYou received this email because you requested the Blueprint.',name:'Financial Freedom Blueprint'});
     } else return result(false);
     return result(true);
   } catch (err) { return result(false); }
