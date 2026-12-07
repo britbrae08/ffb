@@ -79,7 +79,7 @@ async function restore(next){
  }catch{if(generation===epoch){say('Could not load your saved answers. Editing is disabled to protect your existing work.');retry.hidden=false;}}
 }
 (async()=>{try{
- await import('/assets/lesson-study.js');
+ try{await import('/assets/lesson-study.js');}catch(e){console.warn('Study tools unavailable');}
  const cfg=window.FFB_SUPABASE;
  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
  client=createClient(cfg.url,cfg.anonKey);
