@@ -51,7 +51,7 @@ if(config.url&&config.anonKey&&!config.url.includes('YOUR_')&&!config.anonKey.in
  document.getElementById('auth-service-note').textContent='Account service is not configured.';document.getElementById('auth-description').textContent='The dashboard layout is ready. Secure sign-in and saved progress will activate after the FFB account service is connected.';
 }
 function renderAccount(){
- const signed=!!user;document.getElementById('open-account').textContent=signed?'Your Account':'Sign In to Save Your Progress';
+ const signed=!!user;if(!signed){document.getElementById('progress-fill').style.width='0%';document.getElementById('progress-percent').textContent='0%';document.getElementById('progress-count').textContent='0 of 8 sections complete';document.getElementById('progress-track').setAttribute('aria-valuenow','0');document.getElementById('progress-description').textContent='Sign in to view your saved progress.';grid.querySelectorAll('.soon').forEach(el=>el.textContent='OPEN LESSON');}document.getElementById('open-account').textContent=signed?'Your Account':'Sign In to Save Your Progress';
  document.getElementById('account-label').textContent=signed?(user.email||'Signed in'):'Guest view';
  document.getElementById('signout').classList.toggle('hidden',!signed);
  document.getElementById('welcome-title').textContent=signed?'Welcome Back to Your Financial Freedom Journey.':'Welcome to Your Financial Freedom Journey.';
@@ -64,9 +64,11 @@ function renderAccount(){
 }
 async function loadProgress(){
  if(!supabase||!user)return;
- const {data,error}=await supabase.from('participant_progress').select('section_id,completed').eq('user_id',user.id);
- if(error){document.getElementById('progress-description').textContent='Your account is signed in. Progress storage will be available after the database table is installed.';return;}
- const done=new Set((data||[]).filter(x=>x.completed).map(x=>x.section_id));const count=sections.filter(s=>done.has(s.id)).length;const pct=Math.round(count/sections.length*100);
+ const id=user.id;
+ const {data,error}=await supabase.from('participant_progress').select('section_id,completed').eq('user_id',id);
+ if(user?.id!==id)return;
+ if(error){document.getElementById('progress-description').textContent='Could not retrieve your progress. Refresh to try again.';return;}
+ const done=new Set((data||[]).filter(x=>x.completed).map(x=>x.section_id));grid.querySelectorAll('.section-card').forEach((card,i)=>{card.querySelector('.soon').textContent=done.has(sections[i].id)?'✓ COMPLETE':'OPEN LESSON';});const count=sections.filter(s=>done.has(s.id)).length;const pct=Math.round(count/sections.length*100);
  document.getElementById('progress-fill').style.width=pct+'%';document.getElementById('progress-percent').textContent=pct+'%';document.getElementById('progress-count').textContent=count+' of 8 sections complete';document.getElementById('progress-track').setAttribute('aria-valuenow',pct);document.getElementById('progress-description').textContent='Your saved workbook progress is up to date.';
 }
 create.onclick=(event)=>{event.preventDefault();setMode(authMode==='signup'?'signin':'signup');authStatus.className='status';};
