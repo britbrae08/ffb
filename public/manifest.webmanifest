@@ -1,0 +1,25 @@
+{
+  "id": "/welcome/",
+  "name": "Financial Freedom Blueprint",
+  "short_name": "The FFB",
+  "description": "Your interactive biblical stewardship workbook and financial education dashboard.",
+  "start_url": "/welcome/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F4F7F8",
+  "theme_color": "#003A5B",
+  "icons": [
+    {
+      "src": "/assets/ffb-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/ffb-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
