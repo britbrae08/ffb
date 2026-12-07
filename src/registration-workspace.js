@@ -8,7 +8,7 @@ export async function registerWithWorkspace(request, env) {
   if(request.headers.get('Origin') && request.headers.get('Origin')!=='https://theffb.com')return fail('Invalid request.',403);
   const raw=await request.text();if(raw.length>8192)return fail('Invalid request.',400);
   const data=JSON.parse(raw);
-  if(data.website)return Response.json({ok:true,redirectUrl:'/blueprint/'});
+  if(data.website)return Response.json({ok:true,redirectUrl:'/welcome/'});
   const name=String(data.name||'').trim(),email=String(data.email||'').trim().toLowerCase(),phone=String(data.phone||'').trim();
   if(!name||name.length>100||!/^[^\s@<>;,]+@[^\s@<>;,]+\.[^\s@<>;,]+$/.test(email)||email.length>254||!phone||phone.length>30||data.resourceConsent!==true)return fail('Please check your details and agree to the registration terms.',400);
   const headers={apikey:env.FFB_SUPABASE_SERVICE_ROLE_KEY,Authorization:'Bearer '+env.FFB_SUPABASE_SERVICE_ROLE_KEY,'Content-Type':'application/json',Prefer:'return=representation'};
@@ -30,6 +30,6 @@ export async function registerWithWorkspace(request, env) {
   }
   const [adminSent,welcomeSent]=await Promise.all([send('admin'),send('welcome')]);
   if(!adminSent||!welcomeSent)console.warn('FFB registration email delivery incomplete',record.id,{adminSent,welcomeSent});
-  return Response.json({ok:true,redirectUrl:'/blueprint/'});
+  return Response.json({ok:true,redirectUrl:'/welcome/'});
  }catch{return fail('Something went wrong. Please try again.',500);}
 }
