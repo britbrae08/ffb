@@ -5,9 +5,9 @@ const fields=Array.from(article.querySelectorAll('[data-answer]'));
 const status=document.querySelector('main>aside');
 status.setAttribute('role','status');status.setAttribute('aria-live','polite');
 const controls=document.createElement('div');controls.style.cssText='display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:20px 0';
-const complete=document.createElement('button');complete.type='button';complete.textContent='Mark lesson complete';complete.style.cssText='background:#eeb223;color:#003a5b;border:0;border-radius:7px;padding:12px 18px;font:700 14px Inter,Arial,sans-serif;cursor:pointer';
+const complete=document.createElement('button');complete.type='button';complete.className='ffb-complete-button';complete.textContent='Mark lesson complete';complete.style.cssText='background:#eeb223;color:#003a5b;border:0;border-radius:7px;padding:12px 18px;font:700 14px Inter,Arial,sans-serif;cursor:pointer';
 const retry=document.createElement('button');retry.type='button';retry.textContent='Retry saving';retry.hidden=true;
-controls.append(complete,retry);article.after(controls);
+controls.append(complete,retry);article.after(controls);const feedback=document.createElement('div');feedback.className='ffb-save-feedback';feedback.hidden=true;feedback.setAttribute('aria-hidden','true');document.body.append(feedback);let feedbackTimer;function notifySaved(message){clearTimeout(feedbackTimer);feedback.textContent=message;feedback.hidden=false;feedbackTimer=setTimeout(()=>{feedback.hidden=true},2200);}
 let client=null,user=null,loaded=false,checking=true,completed=false,writing=false,timer=null,epoch=0,progressBusy=false;
 const pending=new Map();
 const btn=menu.querySelector('button');
@@ -19,7 +19,7 @@ function show(){menu.open=false;if(!dialog.open)dialog.showModal();}
 dialog.querySelector('.ffb-dialog-close').onclick=()=>dialog.close();
 dialog.querySelector('.ffb-secondary').onclick=()=>dialog.close();
 btn.onclick=()=>{if(user)location.href='/welcome/?signin=1';else show();};
-function setComplete(v){completed=v;complete.textContent=v?'✓ Lesson complete — mark incomplete':'Mark lesson complete';}
+function setComplete(v){completed=v;complete.classList.toggle('is-complete',v);complete.textContent=v?'✓ Lesson complete — mark incomplete':'Mark lesson complete';}
 function clearFields(){fields.forEach(f=>assign(f,f.type==='checkbox'?false:''));}
 lock(true);say('Checking your account…');
 article.addEventListener('click',e=>{if(!user&&!checking&&e.target.closest('summary')?.parentElement.matches('.has-worksheet'))show();},true);
@@ -29,7 +29,7 @@ complete.addEventListener('click',async()=>{
  const id=user.id, generation=epoch;progressBusy=true;complete.disabled=true;
  try{if(!(await flush()))throw Error('Unsaved answers');if(generation!==epoch)return;
  const {error}=await client.from('participant_progress').upsert({user_id:id,section_id:section,completed:!completed,updated_at:new Date().toISOString()},{onConflict:'user_id,section_id'});if(error)throw error;
- if(generation===epoch){setComplete(!completed);say('All changes saved. Lesson status updated.');}
+ if(generation===epoch){setComplete(!completed);say('All changes saved. Lesson status updated.');notifySaved(completed?'✓ Lesson completed. Well done!':'✓ Lesson status saved');}
  }catch{if(generation===epoch)say('Lesson status was not saved. Please try again.');}finally{if(generation===epoch){progressBusy=false;complete.disabled=!loaded;}}
 });
 async function flush(){
@@ -45,7 +45,7 @@ async function flush(){
  if(error)throw error;
  if(generation!==epoch)return false;
  for(const [k,v] of batch)if(pending.get(k)===v)pending.delete(k);
- retry.hidden=true;say(pending.size?'Saving your answers…':'All changes saved. Never enter account numbers, passwords or Social Security numbers.');
+ retry.hidden=true;say(pending.size?'Saving your answers…':'All changes saved. Never enter account numbers, passwords or Social Security numbers.');if(!pending.size)notifySaved('✓ Answers saved');
  }catch{if(generation===epoch){say('Answers not saved. Keep this page open and select Retry saving.');retry.hidden=false;}return false;}
  finally{writing=false;}
  if(pending.size&&generation===epoch)return flush();
@@ -65,7 +65,7 @@ document.addEventListener('click',async e=>{
  navigating=true;try{if(await flush())location.href=a.href;}finally{navigating=false;}
 },true);
 async function restore(next){
- const generation=++epoch;clearTimeout(timer);loaded=false;checking=false;pending.clear();user=next;progressBusy=false;lock(true);clearFields();setComplete(false);retry.hidden=true;
+ const generation=++epoch;clearTimeout(timer);clearTimeout(feedbackTimer);feedback.hidden=true;loaded=false;checking=false;pending.clear();user=next;progressBusy=false;lock(true);clearFields();setComplete(false);retry.hidden=true;
  btn.textContent=user?'Your Account':'Sign In to Save Your Progress';window.dispatchEvent(new CustomEvent('ffb-study-session',{detail:{client,user}}));
  if(!user){say('Sign in to save answers. You can read the lesson without an account.');complete.disabled=true;return;}
  if(dialog.open)dialog.close();say('Loading your saved answers…');
