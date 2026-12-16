@@ -22,3 +22,6 @@
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.lesson-toolbar button:hover,.topic-nav button:hover,.study-bar button:hover{box-shadow:0 3px 10px #003a5b16}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
 @media print{.ffb-topic-position,.ffb-save-feedback{display:none!important}}
+
+/* Settle accordion geometry before scrolling to the next topic heading. */
+@media screen{.accordion-ready.ffb-topic-jump{overflow-anchor:none}.ffb-topic-jump .lesson-panel::details-content{transition:none!important}.ffb-topic-jump .topic-content{animation:none!important}.lesson-panel>summary{scroll-margin-top:20px}}
