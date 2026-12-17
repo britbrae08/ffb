@@ -1,11 +1,10 @@
 (() => {
   const root = document.getElementById('my-study');
   if (!root) return;
-  let rows = [], position = null, client = null, user = null, epoch = 0, request = 0;
+  let rows = [], client = null, user = null, epoch = 0, request = 0;
   const list = root.querySelector('[data-study-list]'), search = root.querySelector('input'),
     filter = root.querySelector('select'), message = root.querySelector('[data-study-message]'),
-    resume = root.querySelector('a[data-study-resume]'), exp = root.querySelector('[data-study-export]');
-  const currentSection = location.pathname.match(/\/blueprint\/(intro|step-[1-7])(?:\/|$)/)?.[1];
+    exp = root.querySelector('[data-study-export]');
   const names = {intro:'Introduction','step-1':'Take Control of Your Money','step-2':'Break Free From Debt','step-3':'Build Your Financial Safety Net','step-4':'Create the Future You’ve Always Wanted','step-5':'Protect Your Family and Your Assets','step-6':'Live Generously and Give With Purpose','step-7':'Putting Your Financial Freedom Plan Into Action'};
   const colors = {yellow:'#ffea78',green:'#b9edb3',pink:'#ffc4dc',blue:'#b6e0ff'};
   function filtered() {
@@ -77,21 +76,11 @@
     if (!id || !client) return;
     message.textContent = 'Loading your study collection…';
     try {
-      const [a,b] = await Promise.all([
-        client.from('ffb_study_items').select('*').eq('user_id', id).order('updated_at',{ascending:false}).limit(1000),
-        client.from('ffb_reading_position').select('*').eq('user_id', id).maybeSingle()
-      ]);
+      const a = await client.from('ffb_study_items').select('*').eq('user_id', id).order('updated_at',{ascending:false}).limit(1000);
       if (generation !== epoch || load !== request) return;
-      if (a.error || b.error) throw Error();
+      if (a.error) throw Error();
       rows = a.data || [];
-      position = b.data;
       message.textContent = rows.length + ' saved study items';
-      // Lessons already have a local Resume reading control in the footer.
-      resume.hidden = !position || !names[position.section_id] || position.section_id === currentSection;
-      if (!resume.hidden) {
-        resume.href = '/blueprint/' + position.section_id + '/?resume=1';
-        resume.textContent = 'Resume reading: ' + names[position.section_id];
-      }
       render();
     } catch {
       if (generation === epoch && load === request) message.textContent = 'Study tools are not connected yet. Your workbook progress is unaffected.';
@@ -103,8 +92,6 @@
     client = e.detail.client;
     user = e.detail.user;
     rows = [];
-    position = null;
-    resume.hidden = true;
     render();
     if (!user) {
       message.textContent = 'Sign in to keep your highlights, notes and bookmarks together.';
