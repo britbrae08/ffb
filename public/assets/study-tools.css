@@ -1,1 +1,22 @@
 .study-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;padding:12px;background:#fff;border:1px solid #dce5e9;border-radius:10px;font:14px Inter,Arial,sans-serif;color:#003a5b}.study-bar button,.study-pop button,.study-library button{font:600 13px Inter,Arial,sans-serif;border:1px solid #c9d8e8;border-radius:7px;padding:9px 12px;background:white;color:#003a5b;cursor:pointer}.study-pop{position:fixed;z-index:100;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);display:flex;flex-wrap:wrap;justify-content:center;gap:7px;background:#003a5b;color:white;padding:10px;border-radius:12px;box-shadow:0 5px 25px #0004}.study-pop[hidden],.study-library [hidden]{display:none!important}.study-pop .study-color{width:36px;height:36px;padding:0;border:2px solid white;border-radius:50%}.study-status{font-size:12px;color:#586b75}.study-mark{color:inherit;border-radius:2px;cursor:pointer}.study-mark:focus-visible{outline:2px solid #003a5b}.study-library{max-width:1100px;margin:0 auto;padding:20px 18px 35px}.study-library h2{font-family:'Source Serif 4',Georgia,serif;color:#003a5b}.study-library details{border:1px solid #dce5e9;border-radius:12px;padding:16px;background:white}.study-library summary{cursor:pointer;font-weight:700;color:#003a5b}.study-library input,.study-library select{padding:10px;border:1px solid #c9d8e8;border-radius:8px;font:14px Inter,Arial,sans-serif;max-width:100%}.study-entry{padding:14px 0;border-bottom:1px solid #dce5e9;overflow-wrap:anywhere}.study-entry p{white-space:pre-wrap;margin:5px 0}.study-entry a{color:#003a5b;font-weight:700}.study-note-input{width:100%;min-height:130px;box-sizing:border-box;padding:12px;border:1px solid #c9d8e8;border-radius:8px;font:16px Inter,Arial,sans-serif}@media print{.study-pop,.study-bar,.study-library{display:none!important}}
+
+/* Identical workbook footer on the dashboard and on every lesson. */
+footer.footer{background:#002e49;color:#dce7eb;text-align:center;padding:28px 0;font-size:12px}
+footer.footer>.wrap{width:min(1100px,calc(100% - 36px));margin:auto}
+footer.footer strong{color:#fff;letter-spacing:.1em}
+footer.footer p{margin:5px 0 0;font-size:inherit}
+.ffb-footer-notes-panel{max-width:780px;margin:0 auto 25px;text-align:center}
+.ffb-footer-notes-panel>summary.ffb-footer-notes{list-style:none;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;min-width:156px;padding:12px 26px;border-radius:9px;border:2px solid #eeb223;background:#eeb223;color:#003a5b;font:800 17px/1.2 Inter,Arial,sans-serif;cursor:pointer;box-shadow:0 4px 12px #001f3440}
+.ffb-footer-notes-panel>summary.ffb-footer-notes::-webkit-details-marker{display:none}
+.ffb-footer-notes-panel>summary.ffb-footer-notes::after{content:"";width:9px;height:9px;border-right:2px solid #003a5b;border-bottom:2px solid #003a5b;transform:rotate(45deg);margin-top:-4px}
+.ffb-footer-notes-panel[open]>summary.ffb-footer-notes::after{transform:rotate(225deg);margin-top:4px}
+.ffb-footer-notes-panel>summary.ffb-footer-notes:focus-visible{outline:3px solid #fff;outline-offset:4px}
+@media(hover:hover){.ffb-footer-notes-panel>summary.ffb-footer-notes:hover{background:#f6c747;border-color:#f6c747}}
+footer.footer .study-library{background:#fff;color:#203541;text-align:left;border-radius:13px;padding:18px;margin:14px 0 0;font:14px/1.55 Inter,Arial,sans-serif;box-shadow:0 6px 20px #001f3433;max-width:none}
+footer.footer .study-library p{margin:5px 0 9px;font-size:14px}
+footer.footer .study-library a{color:#003a5b;font-weight:700}
+footer.footer .study-library .study-bar{margin:0 0 12px;padding:10px;background:#f4f7f8}
+footer.footer .study-library .study-entry:last-child{border-bottom:0}
+.study-pop-status{color:#fff;flex-basis:100%;text-align:center;font-size:12px;padding:2px}
+.study-pop-status[hidden]{display:none!important}
+@media(max-width:600px){footer.footer .study-library{padding:13px}.ffb-footer-notes-panel>summary.ffb-footer-notes{min-width:150px}}

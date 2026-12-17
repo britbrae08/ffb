@@ -98,3 +98,15 @@
   .ffb-journey-reader .topic-nav button{flex:1;min-width:96px;padding:10px 9px}
 }
 @media print{.ffb-journey{display:none!important}.ffb-journey-reader .lesson-panel{display:block!important}.ffb-journey-reader .lesson-panel::details-content{height:auto!important;opacity:1!important;content-visibility:visible!important}}
+
+
+/* A single connected route contains every reading topic and worksheet. */
+.ffb-journey-head{padding:13px clamp(16px,4vw,30px)}
+.ffb-journey-position{margin:0}
+.ffb-map-viewport{max-height:min(620px,68vh);overflow-y:auto;overflow-x:hidden;scrollbar-color:var(--journey-color) var(--journey-land);scrollbar-width:auto;scroll-padding:16px}
+.ffb-map-major .ffb-map-marker{background:var(--journey-wash)}
+.ffb-map-major .ffb-map-caption{border-color:var(--journey-color)}
+.ffb-map-stop[aria-current="step"] .ffb-map-marker{background:var(--journey-color)}
+.ffb-map-stop[aria-current="step"] .ffb-map-caption{border:2px solid var(--journey-color)}
+main>aside[hidden]{display:none!important}
+@media(max-width:600px){.ffb-journey-head{padding:13px 15px}.ffb-map-viewport{max-height:min(530px,64vh)}}

@@ -22,19 +22,6 @@
   const valid = groups.filter(g => g.heading || g.nodes.some(n => n.nodeType === 1 || n.textContent.trim()));
   if (!valid.length) return;
 
-  const checkpoints = [];
-  const chapterFor = [];
-  valid.forEach((g, i) => {
-    const major = g.heading?.tagName === 'H2' || g.heading?.tagName === 'P' || /^NEXT:/i.test(g.label);
-    const welcome = /^Welcome to Step \d+$/i.test(g.label);
-    if (!checkpoints.length || lesson === 'intro' || (major && !welcome)) {
-      checkpoints.push({start: i, topics: []});
-    }
-    const chapter = checkpoints[checkpoints.length - 1];
-    chapter.topics.push(i);
-    chapterFor[i] = checkpoints.length - 1;
-  });
-
   function el(tag, cls, value) {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -52,12 +39,8 @@
   const journey = el('section', 'ffb-journey');
   journey.dataset.lesson = lesson;
   journey.id = 'lesson-journey';
-  journey.setAttribute('aria-labelledby', 'ffb-journey-title');
+  journey.setAttribute('aria-label', 'Lesson map');
   const head = el('div', 'ffb-journey-head');
-  const title = el('h2', '', 'Your lesson journey');
-  title.id = 'ffb-journey-title';
-  const help = el('p', '', 'Choose a checkpoint to explore the lesson.');
-  head.append(title, help);
   const position = el('div', 'ffb-journey-position');
   const positionText = el('span', 'ffb-journey-position-text');
   positionText.setAttribute('role', 'status');
@@ -69,23 +52,23 @@
   head.append(position);
   journey.append(head);
 
-  const routes = [];
-  function makeRoute(items, small = false) {
-    const route = el('div', 'ffb-map-route' + (small ? ' ffb-map-route-small' : ''));
+  function makeRoute(items) {
+    const route = el('div', 'ffb-map-route');
     route.setAttribute('role', 'group');
-    route.setAttribute('aria-label', small ? 'Topics in this checkpoint' : 'Lesson checkpoints');
+    route.setAttribute('aria-label', 'Lesson checkpoints');
     const canvas = el('canvas', 'ffb-map-trail');
     canvas.setAttribute('aria-hidden', 'true');
     route.append(canvas);
-    const buttons = items.map(({topic, label, count}, i) => {
+    const buttons = items.map(({topic, label, major, worksheet}, i) => {
       const b = button('ffb-map-stop', null, () => focusTopic(topic, true));
       b.dataset.topic = String(topic);
       b.setAttribute('aria-controls', 'topic-' + (topic + 1));
-      const marker = el('span', 'ffb-map-marker', small ? String(i + 1) : String(i + 1).padStart(2, '0'));
+      if (major) b.classList.add('ffb-map-major');
+      const marker = el('span', 'ffb-map-marker', String(i + 1).padStart(2, '0'));
       marker.setAttribute('aria-hidden', 'true');
       const caption = el('span', 'ffb-map-caption');
       caption.append(el('span', 'ffb-map-label', label));
-      if (count > 1) caption.append(el('span', 'ffb-map-count', count + ' topics'));
+      if (worksheet) caption.append(el('span', 'ffb-map-count', 'Worksheet'));
       b.append(marker, caption);
       route.append(b);
       return b;
@@ -97,7 +80,7 @@
     function draw() {
       frame = 0;
       if (!route.isConnected || !route.clientWidth) return;
-      const cols = Math.min(items.length, route.clientWidth < 510 ? 2 : small ? 4 : 3);
+      const cols = Math.min(items.length, route.clientWidth < 510 ? 2 : 3);
       route.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0, 1fr))';
       buttons.forEach((b, i) => {
         const row = Math.floor(i / cols);
@@ -138,12 +121,12 @@
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.strokeStyle = styles.getPropertyValue('--journey-trail').trim();
-      ctx.lineWidth = small ? 9 : 12;
+      ctx.lineWidth = 12;
       ctx.setLineDash([]);
       ctx.stroke();
       ctx.strokeStyle = styles.getPropertyValue('--journey-color').trim();
       ctx.globalAlpha = .65;
-      ctx.lineWidth = small ? 2 : 2.5;
+      ctx.lineWidth = 2.5;
       ctx.setLineDash([3, 8]);
       ctx.stroke();
       ctx.globalAlpha = 1;
@@ -154,35 +137,25 @@
     window.addEventListener('resize', schedule);
     document.fonts?.ready.then(schedule);
     schedule();
-    const result = {route, buttons, schedule, dispose() {
-      observer?.disconnect();
-      window.removeEventListener('resize', schedule);
-      if (frame) cancelAnimationFrame(frame);
-    }};
-    routes.push(result);
-    return result;
+    return {route, buttons, schedule};
   }
-  const mainRoute = makeRoute(checkpoints.map(ch => ({
-    topic: ch.start, label: shortTitle(valid[ch.start].label), count: ch.topics.length
+  const mainRoute = makeRoute(valid.map((g, i) => ({
+    topic: i, label: shortTitle(g.label),
+    major: g.heading?.tagName === 'H2' || (g.heading?.tagName === 'P'),
+    worksheet: g.nodes.some(n => n.nodeType === 1 &&
+      (n.matches('[data-answer]') || n.querySelector('[data-answer]')))
   })));
-  journey.append(mainRoute.route);
-  const sub = el('div', 'ffb-journey-sub');
-  sub.hidden = true;
-  const subTitle = el('h3', 'ffb-journey-sub-title');
-  const subMount = el('div', 'ffb-journey-sub-route');
-  sub.append(subTitle, subMount);
-  journey.append(sub);
+  const mapViewport = el('div', 'ffb-map-viewport');
+  mapViewport.setAttribute('role', 'region');
+  mapViewport.setAttribute('aria-label', 'Scroll through lesson checkpoints');
+  mapViewport.append(mainRoute.route);
+  journey.append(mapViewport);
   article.before(journey);
 
-  let active = -1, currentChapter = -1, subRoute = null, printing = false;
+  let active = -1, printing = false;
   const panels = [];
   const frag = document.createDocumentFragment();
   const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function backToMap() {
-    journey.scrollIntoView({block: 'start', behavior: reduceMotion() ? 'instant' : 'smooth'});
-    const b = mainRoute.buttons[chapterFor[active]];
-    b?.focus({preventScroll: true});
-  }
   valid.forEach((g, i) => {
     const d = el('details', 'lesson-panel');
     d.id = 'topic-' + (i + 1);
@@ -203,11 +176,6 @@
     const arrow = el('span', 'topic-chevron');
     arrow.setAttribute('aria-hidden', 'true');
     summary.append(arrow);
-    const nav = el('div', 'topic-nav');
-    if (i > 0) nav.append(button('', '← Previous topic', () => focusTopic(i - 1, true)));
-    nav.append(button('ffb-map-back', 'Journey map', backToMap));
-    if (i < valid.length - 1) nav.append(button('continue-topic', 'Continue →', () => focusTopic(i + 1, true)));
-    content.append(nav);
     d.append(summary, content);
     d.addEventListener('toggle', () => {
       if (!printing && d.open && active !== i) focusTopic(i, false);
@@ -219,35 +187,21 @@
   article.classList.add('accordion-ready', 'ffb-journey-reader');
 
   function updateMap(i) {
-    const chapterIndex = chapterFor[i];
     positionText.textContent = 'Topic ' + (i + 1) + ' of ' + valid.length;
     fill.style.width = (100 * (i + 1) / valid.length) + '%';
     mainRoute.buttons.forEach((b, j) => {
-      if (j === chapterIndex) b.setAttribute('aria-current', 'step');
+      if (i === j) b.setAttribute('aria-current', 'step');
       else b.removeAttribute('aria-current');
     });
-    if (chapterIndex !== currentChapter) {
-      if (subRoute) {
-        subRoute.dispose();
-        routes.splice(routes.indexOf(subRoute), 1);
+    // Keep the active checkpoint in the scrollable map without moving the
+    // reading page. The user can return simply by scrolling above the topic.
+    requestAnimationFrame(() => {
+      if (active !== i) return;
+      const b = mainRoute.buttons[i], view = mapViewport.getBoundingClientRect();
+      const r = b.getBoundingClientRect();
+      if (r.top < view.top || r.bottom > view.bottom) {
+        mapViewport.scrollTop += r.top - view.top - 18;
       }
-      subRoute = null;
-      currentChapter = chapterIndex;
-      const ch = checkpoints[chapterIndex];
-      sub.hidden = ch.topics.length <= 1;
-      subMount.replaceChildren();
-      if (!sub.hidden) {
-        subTitle.textContent = shortTitle(valid[ch.start].label) + ' · Topics';
-        subRoute = makeRoute(ch.topics.map(topic => ({
-          topic, label: shortTitle(valid[topic].label), count: 0
-        })), true);
-        subMount.append(subRoute.route);
-        subRoute.schedule();
-      }
-    }
-    subRoute?.buttons.forEach(b => {
-      if (Number(b.dataset.topic) === i) b.setAttribute('aria-current', 'step');
-      else b.removeAttribute('aria-current');
     });
   }
 
@@ -295,3 +249,4 @@
     printing = false;
   });
 })();
+

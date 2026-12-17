@@ -14,7 +14,7 @@ const btn=menu.querySelector('button');
 const valueOf=f=>f.type==='checkbox'?f.checked:f.value;
 function assign(f,v){if(f.type==='checkbox')f.checked=v===true;else f.value=typeof v==='string'?v:'';}
 function lock(on){fields.forEach(f=>f.disabled=on);complete.disabled=on||progressBusy;}
-function say(s){status.textContent=s;}
+function say(s){status.textContent=s;status.hidden=!s;}
 function show(){menu.open=false;if(!dialog.open)dialog.showModal();}
 dialog.querySelector('.ffb-dialog-close').onclick=()=>dialog.close();
 dialog.querySelector('.ffb-secondary').onclick=()=>dialog.close();
@@ -29,7 +29,7 @@ complete.addEventListener('click',async()=>{
  const id=user.id, generation=epoch;progressBusy=true;complete.disabled=true;
  try{if(!(await flush()))throw Error('Unsaved answers');if(generation!==epoch)return;
  const {error}=await client.from('participant_progress').upsert({user_id:id,section_id:section,completed:!completed,updated_at:new Date().toISOString()},{onConflict:'user_id,section_id'});if(error)throw error;
- if(generation===epoch){setComplete(!completed);say('All changes saved. Lesson status updated.');notifySaved(completed?'✓ Lesson completed. Well done!':'✓ Lesson status saved');}
+ if(generation===epoch){setComplete(!completed);say('');notifySaved(completed?'✓ Lesson completed. Well done!':'✓ Lesson status saved');}
  }catch{if(generation===epoch)say('Lesson status was not saved. Please try again.');}finally{if(generation===epoch){progressBusy=false;complete.disabled=!loaded;}}
 });
 async function flush(){
@@ -45,7 +45,7 @@ async function flush(){
  if(error)throw error;
  if(generation!==epoch)return false;
  for(const [k,v] of batch)if(pending.get(k)===v)pending.delete(k);
- retry.hidden=true;say(pending.size?'Saving your answers…':'All changes saved. Never enter account numbers, passwords or Social Security numbers.');if(!pending.size)notifySaved('✓ Answers saved');
+ retry.hidden=true;say(pending.size?'Saving your answers…':'');if(!pending.size)notifySaved('✓ Answers saved');
  }catch{if(generation===epoch){say('Answers not saved. Keep this page open and select Retry saving.');retry.hidden=false;}return false;}
  finally{writing=false;}
  if(pending.size&&generation===epoch)return flush();
@@ -75,7 +75,7 @@ async function restore(next){
  if(answers.error||progress.error)throw Error('Unable to load workbook');
  const values=new Map((answers.data||[]).map(a=>[a.answer_id,a.answer_value]));
  fields.forEach(f=>{if(values.has(f.dataset.answer))assign(f,values.get(f.dataset.answer));});
- setComplete(!!progress.data?.completed);loaded=true;lock(false);say('Your answers are saved automatically. Never enter account numbers, passwords or Social Security numbers.');
+ setComplete(!!progress.data?.completed);loaded=true;lock(false);say('');
  }catch{if(generation===epoch){say('Could not load your saved answers. Editing is disabled to protect your existing work.');retry.hidden=false;}}
 }
 (async()=>{try{
