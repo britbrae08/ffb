@@ -105,31 +105,117 @@
       });
       if (!points.length) return;
       const styles = getComputedStyle(route);
-      ctx.beginPath();
-      ctx.moveTo(points[0].x, points[0].y);
-      for (let i = 1; i < points.length; i++) {
-        const a = points[i - 1], b = points[i];
-        if (Math.floor((i - 1) / cols) === Math.floor(i / cols)) {
-          const dx = (b.x - a.x) * .46;
-          ctx.bezierCurveTo(a.x + dx, a.y - 13, b.x - dx, b.y + 13, b.x, b.y);
+      const color = styles.getPropertyValue('--journey-color').trim();
+      const wash = styles.getPropertyValue('--journey-wash').trim();
+      const trail = styles.getPropertyValue('--journey-trail').trim();
+      const compact = w < 510;
+      const theme = lesson === 'intro' ? 0 : Number(lesson.slice(-1));
+
+      // Tiny original low-poly landmarks give the map a dimensional landscape.
+      // They sit at the edges, behind the accessible HTML checkpoint buttons.
+      function polygon(vertices, fill, alpha = 1) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        vertices.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      function oval(x, y, rx, ry, fill, alpha = 1) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      function landmark(x, y, size, variant) {
+        const d = size, depth = d * .20;
+        const top = [[x-d*.96,y],[x-d*.56,y-d*.35],[x+d*.44,y-d*.43],
+          [x+d*.98,y-d*.04],[x+d*.57,y+d*.34],[x-d*.48,y+d*.35]];
+        oval(x+2,y+depth+3,d*1.06,d*.35,'#153447',.12);
+        polygon([top[0],top[5],top[4],top[3],[x+d*.98,y-d*.04+depth],
+          [x+d*.57,y+d*.34+depth],[x-d*.48,y+d*.35+depth],[x-d*.96,y+depth]],color,.50);
+        polygon([top[5],top[4],[x+d*.57,y+d*.34+depth],[x-d*.48,y+d*.35+depth]],color,.32);
+        polygon(top,trail,.97);
+        polygon([top[0],top[1],top[2],top[3]],wash,.95);
+        if (variant === 0) {
+          // Faceted hills: light and shadow planes converge at the summit.
+          const peak=[x-d*.12,y-d*.82], baseL=[x-d*.73,y+d*.03], baseR=[x+d*.45,y+d*.06], center=[x+d*.02,y+d*.21];
+          polygon([baseL,peak,center],wash);
+          polygon([peak,baseR,center],color,.67);
+          polygon([[x+d*.19,y-d*.02],[x+d*.52,y-d*.58],[x+d*.81,y+d*.07]],color,.43);
+          polygon([[x+d*.52,y-d*.58],[x+d*.19,y-d*.02],[x+d*.46,y+d*.16]],trail);
+          polygon([peak,[x-d*.26,y-d*.59],[x+d*.03,y-d*.60]],'#ffffff',.80);
+        } else if (variant === 1) {
+          // Little pine trees, each with two shaded faces.
+          for (const [tx, ty, ts] of [[x-d*.30,y+d*.03,d*.74],[x+d*.36,y-d*.09,d*.53]]) {
+            polygon([[tx-ts*.075,ty-ts*.25],[tx+ts*.075,ty-ts*.25],[tx+ts*.075,ty+ts*.10],[tx-ts*.075,ty+ts*.10]],color,.72);
+            polygon([[tx,ty-ts],[tx-ts*.34,ty-ts*.14],[tx,ty]],color,.68);
+            polygon([[tx,ty-ts],[tx+ts*.34,ty-ts*.14],[tx,ty]],color,.94);
+            polygon([[tx,ty-ts],[tx-ts*.18,ty-ts*.56],[tx,ty-ts*.47]],wash,.60);
+          }
         } else {
-          const right = Math.floor((i - 1) / cols) % 2 === 0;
-          const edge = right ? Math.min(w - 8, a.x + (w - a.x) * .85) : Math.max(8, a.x * .15);
-          ctx.bezierCurveTo(edge, a.y, edge, b.y, b.x, b.y);
+          // A small cluster of sculpted stones.
+          for (const [rx, ry, rs] of [[x-d*.27,y-d*.03,d*.39],[x+d*.26,y+d*.06,d*.32]]) {
+            const p=[[rx-rs,ry],[rx-rs*.48,ry-rs*.67],[rx+rs*.35,ry-rs*.71],[rx+rs,ry-rs*.07],[rx+rs*.44,ry+rs*.32],[rx-rs*.50,ry+rs*.32]];
+            polygon(p,trail);
+            polygon([p[0],p[1],p[2],p[3],[rx,ry-rs*.14]],wash);
+            polygon([[rx,ry-rs*.14],p[3],p[4],p[5]],color,.52);
+          }
         }
       }
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = styles.getPropertyValue('--journey-trail').trim();
-      ctx.lineWidth = 12;
-      ctx.setLineDash([]);
-      ctx.stroke();
-      ctx.strokeStyle = styles.getPropertyValue('--journey-color').trim();
-      ctx.globalAlpha = .65;
-      ctx.lineWidth = 2.5;
-      ctx.setLineDash([3, 8]);
-      ctx.stroke();
-      ctx.globalAlpha = 1;
+      const rowCount = Math.ceil(points.length / cols);
+      for (let row = 0; row < rowCount - 1; row++) {
+        const first = points[row * cols], next = points[(row + 1) * cols];
+        if (!first || !next) continue;
+        const left = row % 2 === 0;
+        const size = compact ? 12 : Math.min(28, w * .035);
+        const x = left ? size + 8 : w - size - 8;
+        const y = Math.min(h - size, first.y + (next.y - first.y) * .72);
+        landmark(x, y, size, (theme + row) % 3);
+      }
+
+      // The same winding route is drawn in multiple depth layers: a soft
+      // shadow, an extruded side wall, a bevel, then a light/dark centerline.
+      function trace() {
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length; i++) {
+          const a = points[i - 1], b = points[i];
+          if (Math.floor((i - 1) / cols) === Math.floor(i / cols)) {
+            const dx = (b.x - a.x) * .46;
+            ctx.bezierCurveTo(a.x + dx, a.y - 13, b.x - dx, b.y + 13, b.x, b.y);
+          } else {
+            const right = Math.floor((i - 1) / cols) % 2 === 0;
+            const edge = right ? Math.min(w - 12, a.x + (w - a.x) * .85) : Math.max(12, a.x * .15);
+            ctx.bezierCurveTo(edge, a.y, edge, b.y, b.x, b.y);
+          }
+        }
+      }
+      const width = compact ? 15 : 22;
+      function layer(tint, strokeWidth, depth = 0, alpha = 1, dash = []) {
+        ctx.save();
+        ctx.translate(0, depth);
+        ctx.strokeStyle = tint;
+        ctx.lineWidth = strokeWidth;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.globalAlpha = alpha;
+        ctx.setLineDash(dash);
+        trace();
+        ctx.stroke();
+        ctx.restore();
+      }
+      layer('#142f40', width + 7, 8, .10);
+      layer(color, width + 2, 4, .61);
+      layer(trail, width + 1, 0);
+      layer(wash, width - 5, -1);
+      layer('#ffffff', 1.5, -width * .32, .78);
+      layer(color, compact ? 1.8 : 2.3, 0, .65, [3, 8]);
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(draw); };
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;

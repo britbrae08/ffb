@@ -110,3 +110,102 @@
 .ffb-map-stop[aria-current="step"] .ffb-map-caption{border:2px solid var(--journey-color)}
 main>aside[hidden]{display:none!important}
 @media(max-width:600px){.ffb-journey-head{padding:13px 15px}.ffb-map-viewport{max-height:min(530px,64vh)}}
+
+/* A lightweight, tactile 3D journey: layered terrain, raised trail,
+   sculpted checkpoint tokens and small motion that leaves labels readable. */
+.ffb-journey{
+  border:1px solid var(--journey-trail);
+  box-shadow:0 3px 0 var(--journey-wash),0 10px 27px #17324d14;
+}
+.ffb-journey-head{background:linear-gradient(180deg,#fff,#fbfcfd)}
+.ffb-journey-track{height:8px;box-shadow:inset 0 2px 4px #17324d22}
+.ffb-journey-fill{background:linear-gradient(180deg,#ffffff40,transparent 56%),var(--journey-color);box-shadow:inset 0 1px 1px #ffffff80}
+.ffb-map-viewport{background:var(--journey-land);box-shadow:inset 0 1px 2px #17324d18}
+.ffb-map-route{
+  gap:35px 16px;
+  padding:29px clamp(20px,4.5vw,48px) 36px;
+  background:
+    radial-gradient(ellipse at 18% 3%,#ffffffad 0%,transparent 40%),
+    repeating-radial-gradient(ellipse at 0% 30%,transparent 0 24px,#ffffff48 25px 26px,transparent 27px 39px),
+    repeating-radial-gradient(ellipse at 100% 75%,transparent 0 32px,#ffffff40 33px 34px,transparent 35px 48px),
+    repeating-linear-gradient(165deg,transparent 0 160px,#17324d08 165px,transparent 280px),
+    linear-gradient(150deg,var(--journey-land),var(--journey-wash) 70%,var(--journey-land));
+}
+.ffb-map-stop{gap:13px}
+.ffb-map-marker{
+  width:58px;height:58px;
+  border:2.5px solid var(--journey-color);
+  background:radial-gradient(ellipse at 35% 22%,#fff 0%,#fff 30%,var(--journey-wash) 100%);
+  box-shadow:
+    inset 0 2px 0 #ffffffed,inset 0 -3px 5px #15344717,
+    0 5px 0 var(--journey-color),0 8px 0 var(--journey-trail),0 11px 14px #102f4034;
+  isolation:isolate;
+}
+.ffb-map-marker::before{
+  content:"";position:absolute;inset:4px 8px auto;height:32%;border-radius:50%;
+  background:linear-gradient(180deg,#ffffff82,transparent);pointer-events:none;z-index:-1;
+}
+.ffb-map-major .ffb-map-marker{
+  background:radial-gradient(ellipse at 33% 18%,#fff 0%,var(--journey-wash) 52%,var(--journey-trail) 100%);
+  border-width:3px;
+}
+.ffb-map-caption{
+  background:linear-gradient(155deg,#fff 40%,#ffffffeb 100%);
+  border:1px solid var(--journey-trail);border-radius:12px;
+  box-shadow:0 3px 0 var(--journey-trail),0 7px 13px #17324d18;
+}
+.ffb-map-major .ffb-map-caption{border-color:var(--journey-color);box-shadow:0 3px 0 var(--journey-trail),0 7px 13px #17324d20}
+.ffb-map-stop[aria-current="step"] .ffb-map-marker{
+  color:#fff;
+  background:linear-gradient(148deg,#ffffff42 0%,transparent 58%),var(--journey-color);
+  border:3px solid #f6ca59;
+  box-shadow:inset 0 2px 1px #ffffff62,inset 0 -3px 5px #132b3b28,
+    0 5px 0 #ad790d,0 8px 0 #d8ac4a,0 11px 17px #19384c45;
+}
+.ffb-map-stop[aria-current="step"] .ffb-map-marker::after{
+  content:"";position:absolute;inset:-8px;border:2px solid #eeb223;border-radius:50%;
+  pointer-events:none;opacity:.75;
+}
+.ffb-map-stop[aria-current="step"] .ffb-map-caption{
+  border-color:var(--journey-color);background:linear-gradient(145deg,#fff,var(--journey-land));
+  box-shadow:0 3px 0 var(--journey-trail),0 7px 15px #17324d26;
+}
+.ffb-map-stop:focus-visible{outline:3px solid var(--journey-color);outline-offset:7px}
+@keyframes ffb-map-beacon{
+  0%{transform:scale(.98);opacity:.85}
+  85%,100%{transform:scale(1.27);opacity:0}
+}
+@keyframes ffb-map-arrival{
+  0%,100%{transform:translateY(0)}
+  36%{transform:translateY(-4px)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .ffb-map-marker,.ffb-map-caption{
+    transition:transform .20s ease,box-shadow .20s ease,border-color .20s ease,background-color .20s ease;
+  }
+  .ffb-map-stop[aria-current="step"] .ffb-map-marker{
+    animation:ffb-map-arrival .44s cubic-bezier(.22,.78,.3,1) both;
+  }
+  .ffb-map-stop[aria-current="step"] .ffb-map-marker::after{
+    animation:ffb-map-beacon 1.6s ease-out 2;
+  }
+  .ffb-map-stop:active .ffb-map-marker{animation:none;transform:translateY(3px)}
+  .ffb-map-stop:active .ffb-map-caption{transform:translateY(2px)}
+  @media(hover:hover){
+    .ffb-map-stop:not([aria-current="step"]):hover .ffb-map-marker{transform:translateY(-4px)}
+    .ffb-map-stop:hover .ffb-map-caption{transform:translateY(-2px);box-shadow:0 3px 0 var(--journey-trail),0 9px 16px #17324d2a}
+    .ffb-map-stop:active:hover .ffb-map-marker{transform:translateY(2px)}
+    .ffb-map-stop:active:hover .ffb-map-caption{transform:translateY(1px)}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .ffb-map-marker,.ffb-map-caption,.ffb-map-marker::after,.ffb-journey-fill{animation:none!important;transition:none!important}
+  .ffb-map-stop:hover .ffb-map-marker,.ffb-map-stop:hover .ffb-map-caption{transform:none!important}
+}
+@media(max-width:600px){
+  .ffb-map-route{gap:29px 12px;padding:24px 15px 28px}
+  .ffb-map-stop{gap:11px}
+  .ffb-map-marker{width:46px;height:46px;box-shadow:inset 0 2px 0 #ffffffb0,0 4px 0 var(--journey-color),0 6px 0 var(--journey-trail),0 9px 10px #102f4030}
+  .ffb-map-stop[aria-current="step"] .ffb-map-marker{box-shadow:inset 0 2px 0 #ffffff55,0 4px 0 #ad790d,0 6px 0 #d8ac4a,0 9px 11px #19384c38}
+  .ffb-map-caption{box-shadow:0 3px 0 var(--journey-trail),0 6px 9px #17324d15}
+}
