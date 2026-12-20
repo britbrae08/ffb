@@ -5,7 +5,8 @@ export function summarizeProgress(progress=[],answers=[]){
  const done=new Set(progress.filter(x=>x.completed).map(x=>x.section_id));
  const counts=sections.map((s,i)=>new Set(answers.filter(a=>a.section_id===s.id&&(a.answer_value===true||(typeof a.answer_value==='string'&&a.answer_value.trim().length>0))).map(a=>a.answer_id)).size);
  const answered=counts.reduce((sum,n,i)=>sum+Math.min(n,answerTotals[i]),0);
- const credited=counts.reduce((sum,n,i)=>sum+(done.has(sections[i].id)?answerTotals[i]:Math.min(n,answerTotals[i])),0);
+ // Reserve the last unit of each lesson for explicit completion.
+ const credited=counts.reduce((sum,n,i)=>sum+(done.has(sections[i].id)?answerTotals[i]:Math.min(n,answerTotals[i]-1)),0);
  const total=answerTotals.reduce((a,b)=>a+b,0),pct=100*credited/total;
  const label=pct===100?'100%':pct===0?'0%':Math.min(99.9,Math.max(0.1,Math.round(pct*10)/10)).toFixed(1)+'%';
  const next=sections.findIndex(s=>!done.has(s.id)),finished=sections.filter(s=>done.has(s.id)).length;
