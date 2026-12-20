@@ -216,6 +216,15 @@
       layer(wash, width - 5, -1);
       layer('#ffffff', 1.5, -width * .32, .78);
       layer(color, compact ? 1.8 : 2.3, 0, .65, [3, 8]);
+      // Illuminate each segment that joins two completed checkpoints.
+      ctx.save();ctx.strokeStyle='#eeb223';ctx.lineWidth=compact?5:7;ctx.lineCap='round';
+      for(let i=1;i<points.length;i++){
+        if(!buttons[i-1].classList.contains('reward-done')||!buttons[i].classList.contains('reward-done'))continue;
+        const a=points[i-1],b=points[i];ctx.beginPath();ctx.moveTo(a.x,a.y);
+        if(Math.floor((i-1)/cols)===Math.floor(i/cols)){const dx=(b.x-a.x)*.46;ctx.bezierCurveTo(a.x+dx,a.y-13,b.x-dx,b.y+13,b.x,b.y)}
+        else{const right=Math.floor((i-1)/cols)%2===0;const edge=right?Math.min(w-12,a.x+(w-a.x)*.85):Math.max(12,a.x*.15);ctx.bezierCurveTo(edge,a.y,edge,b.y,b.x,b.y)}
+        ctx.stroke();
+      }ctx.restore();
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(draw); };
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;
@@ -231,6 +240,7 @@
     worksheet: g.nodes.some(n => n.nodeType === 1 &&
       (n.matches('[data-answer]') || n.querySelector('[data-answer]')))
   })));
+  article.ffbRedrawJourney=mainRoute.schedule;
   const mapViewport = el('div', 'ffb-map-viewport');
   mapViewport.setAttribute('role', 'region');
   mapViewport.setAttribute('aria-label', 'Scroll through lesson checkpoints');

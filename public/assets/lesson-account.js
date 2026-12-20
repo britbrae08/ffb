@@ -9,7 +9,9 @@ const complete=document.createElement('button');complete.type='button';complete.
 const retry=document.createElement('button');retry.type='button';retry.textContent='Retry saving';retry.hidden=true;
 controls.className='ffb-completion-controls';controls.append(complete);const finalTopic=article.querySelector('.lesson-panel:last-child > .topic-content')||article;finalTopic.append(controls);retry.style.margin='20px 0';article.after(retry);const feedback=document.createElement('div');feedback.className='ffb-save-feedback';feedback.hidden=true;feedback.setAttribute('aria-hidden','true');document.body.append(feedback);let feedbackTimer;function notifySaved(message){clearTimeout(feedbackTimer);feedback.textContent=message;feedback.hidden=false;feedbackTimer=setTimeout(()=>{feedback.hidden=true},2200);}
 let client=null,user=null,loaded=false,checking=true,completed=false,writing=false,timer=null,epoch=0,progressBusy=false;
-const pending=new Map();
+const pending=new Map(), rewardValues=new Map();
+window.FFBRewardReady=false;window.FFBRewardFlush=()=>flush();
+function rewardSnapshot(celebrate=false){window.FFBRewards?.lessonSnapshot(section,rewardValues,completed,celebrate);}
 const btn=menu.querySelector('button');
 const valueOf=f=>f.type==='checkbox'?f.checked:f.value;
 function assign(f,v){if(f.type==='checkbox')f.checked=v===true;else f.value=typeof v==='string'?v:'';}
@@ -29,7 +31,7 @@ complete.addEventListener('click',async()=>{
  const id=user.id, generation=epoch;progressBusy=true;complete.disabled=true;
  try{if(!(await flush()))throw Error('Unsaved answers');if(generation!==epoch)return;
  const {error}=await client.from('participant_progress').upsert({user_id:id,section_id:section,completed:!completed,updated_at:new Date().toISOString()},{onConflict:'user_id,section_id'});if(error)throw error;
- if(generation===epoch){setComplete(!completed);say('');notifySaved(completed?'✓ Lesson completed. Well done!':'✓ Lesson status saved');}
+ if(generation===epoch){setComplete(!completed);say('');rewardSnapshot(true);}
  }catch{if(generation===epoch)say('Lesson status was not saved. Please try again.');}finally{if(generation===epoch){progressBusy=false;complete.disabled=!loaded;}}
 });
 async function flush(){
@@ -44,7 +46,7 @@ async function flush(){
  const {error}=await client.from('participant_answers').upsert(rows,{onConflict:'user_id,section_id,answer_id'});
  if(error)throw error;
  if(generation!==epoch)return false;
- for(const [k,v] of batch)if(pending.get(k)===v)pending.delete(k);
+ for(const [k,v] of batch){rewardValues.set(k,v);if(pending.get(k)===v)pending.delete(k);}rewardSnapshot(true);
  retry.hidden=true;say(pending.size?'Saving your answers…':'');if(!pending.size)notifySaved('✓ Answers saved');
  }catch{if(generation===epoch){say('Answers not saved. Keep this page open and select Retry saving.');retry.hidden=false;}return false;}
  finally{writing=false;}
@@ -65,7 +67,7 @@ document.addEventListener('click',async e=>{
  navigating=true;try{if(await flush())location.href=a.href;}finally{navigating=false;}
 },true);
 async function restore(next){
- const generation=++epoch;clearTimeout(timer);clearTimeout(feedbackTimer);feedback.hidden=true;loaded=false;checking=false;pending.clear();user=next;progressBusy=false;lock(true);clearFields();setComplete(false);retry.hidden=true;
+ const generation=++epoch;clearTimeout(timer);clearTimeout(feedbackTimer);feedback.hidden=true;loaded=false;window.FFBRewardReady=false;checking=false;pending.clear();rewardValues.clear();user=next;progressBusy=false;lock(true);clearFields();setComplete(false);retry.hidden=true;
  btn.textContent=user?'Your Account':'Sign In to Save Your Progress';window.dispatchEvent(new CustomEvent('ffb-study-session',{detail:{client,user}}));
  if(!user){say('Sign in to save answers. You can read the lesson without an account.');complete.disabled=true;return;}
  if(dialog.open)dialog.close();say('Loading your saved answers…');
@@ -75,7 +77,7 @@ async function restore(next){
  if(answers.error||progress.error)throw Error('Unable to load workbook');
  const values=new Map((answers.data||[]).map(a=>[a.answer_id,a.answer_value]));
  fields.forEach(f=>{if(values.has(f.dataset.answer))assign(f,values.get(f.dataset.answer));});
- setComplete(!!progress.data?.completed);loaded=true;lock(false);say('');
+ setComplete(!!progress.data?.completed);values.forEach((v,k)=>rewardValues.set(k,v));loaded=true;window.FFBRewardReady=true;lock(false);say('');rewardSnapshot();
  }catch{if(generation===epoch){say('Could not load your saved answers. Editing is disabled to protect your existing work.');retry.hidden=false;}}
 }
 (async()=>{try{
