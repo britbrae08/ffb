@@ -20,3 +20,6 @@ footer.footer .study-library .study-entry:last-child{border-bottom:0}
 .study-pop-status{color:#fff;flex-basis:100%;text-align:center;font-size:12px;padding:2px}
 .study-pop-status[hidden]{display:none!important}
 @media(max-width:600px){footer.footer .study-library{padding:13px}.ffb-footer-notes-panel>summary.ffb-footer-notes{min-width:150px}}
+
+/* Unhighlight is the white, struck-through circle beside the four highlight colors. */
+.study-pop .study-unhighlight{position:relative;background:#fff;color:#003a5b;border-color:#fff;box-shadow:inset 0 0 0 1px #c9d8e8}.study-pop .study-unhighlight::after{content:"";position:absolute;width:23px;height:2px;left:5px;top:15px;background:#003a5b;transform:rotate(-45deg);border-radius:2px}.study-pop .study-unhighlight:hover{background:#edf2f6}.study-pop .study-color:focus-visible{outline:3px solid #eeb223;outline-offset:3px}

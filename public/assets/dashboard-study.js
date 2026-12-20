@@ -30,30 +30,6 @@
         n.textContent = r.note;
         entry.append(n);
       }
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = 'Remove';
-      b.onclick = async () => {
-        if (!user || !confirm('Remove this saved study item?')) return;
-        const generation = epoch;
-        ++request; // Invalidate any in-flight collection read.
-        b.disabled = true;
-        try {
-          const {error} = await client.from('ffb_study_items').delete().eq('user_id', user.id).eq('id', r.id);
-          if (error) throw error;
-          if (generation !== epoch) return;
-          rows = rows.filter(x => x.id !== r.id);
-          message.textContent = rows.length + ' saved study items';
-          window.dispatchEvent(new CustomEvent('ffb-study-deleted', {detail:{id:r.id}}));
-          render();
-        } catch {
-          if (generation === epoch) {
-            message.textContent = 'Could not remove item. Try again.';
-            b.disabled = false;
-          }
-        }
-      };
-      entry.append(b);
       list.append(entry);
     }
     if (!list.children.length) list.textContent = user ? 'No matching saved study items.' : 'Sign in to view your saved study items.';
