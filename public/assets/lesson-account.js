@@ -21,7 +21,7 @@ function show(){menu.open=false;if(!dialog.open)dialog.showModal();}
 dialog.querySelector('.ffb-dialog-close').onclick=()=>dialog.close();
 dialog.querySelector('.ffb-secondary').onclick=()=>dialog.close();
 btn.onclick=()=>{if(user)location.href='/welcome/?signin=1';else show();};
-function setComplete(v){completed=v;complete.classList.toggle('is-complete',v);complete.textContent=v?'✓ Lesson complete — mark incomplete':'Mark lesson complete';}
+function setComplete(v){completed=v;complete.setAttribute("aria-pressed",String(v));complete.classList.toggle('is-complete',v);complete.textContent=v?'✓ Lesson complete — mark incomplete':'Mark lesson complete';}
 function clearFields(){fields.forEach(f=>assign(f,f.type==='checkbox'?false:''));}
 lock(true);say('Checking your account…');
 article.addEventListener('click',e=>{if(!user&&!checking&&e.target.closest('summary')?.parentElement.matches('.has-worksheet'))show();},true);
