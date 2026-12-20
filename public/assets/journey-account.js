@@ -1,8 +1,16 @@
+import {sections,summarizeProgress} from '/assets/workbook-progress.js?v=1';
 const status=document.getElementById('journey-status'),link=document.getElementById('open-account'),label=document.getElementById('account-label'),signout=document.getElementById('signout');
 let client=null,user=null,request=0;
 function message(text=''){status.textContent=text;status.hidden=!text}
+function renderWorkbookProgress(progress=[],answers=[],signed=false,description){
+ const {answered,total,pct,label,next,finished}=summarizeProgress(progress,answers),get=id=>document.getElementById(id);
+ get('progress-fill').style.width=pct+'%';get('progress-percent').textContent=label;get('progress-count').textContent=finished+' of 8 sections complete';get('answer-count').textContent=answered+' of '+total+' answers filled';get('progress-track').setAttribute('aria-valuenow',pct);
+ get('progress-description').textContent=description||(signed?'Your saved answers and completed lessons count toward your progress.':'Sign in to view your saved progress.');
+ const nextLink=get('ffb-next');nextLink.hidden=!signed||next<0;if(signed&&next>=0){nextLink.href='/blueprint/'+sections[next].id+'/';nextLink.textContent='Continue: '+sections[next].title+' →';}
+ const milestone=get('ffb-milestone');milestone.hidden=!signed||(finished===0&&pct<25);milestone.textContent=finished===8?'✓ Well done! You have marked all eight lessons complete.':pct>=75?'You have reached 75% of your workbook. Keep moving forward in faithful stewardship.':pct>=50?'Halfway there! Every faithful step matters.':pct>=25?'You have reached a quarter of your workbook. Keep going!':'✓ Your first lesson is complete. Every faithful step matters.';
+}
 async function showSession(next){
- const id=++request;user=next||null;
+ const id=++request;user=next||null;renderWorkbookProgress([],[],false,user?'Loading your saved progress…':undefined);
  if(user&&client){try{const {data,error}=await client.auth.getUser();if(id!==request)return;if(!error&&data.user?.id===user.id)user=data.user}catch{}if(id!==request)return}
  label.textContent=user?(user.email||'Signed in'):'Guest view';
  link.textContent=user?'Your Account':'Sign In to Save Your Progress';link.classList.toggle('ffb-signed-in',!!user);
@@ -17,8 +25,8 @@ async function showSession(next){
   ]);
   if(id!==request)return;
   if(progress.error||answers.error)throw Error('Could not load progress');
-  window.FFBRewards.dashboardSnapshot(progress.data||[],answers.data||[]);message();
- }catch(e){if(id===request)message('Could not retrieve your workbook progress. Refresh this page to try again.');}
+  renderWorkbookProgress(progress.data||[],answers.data||[],true);window.FFBRewards.dashboardSnapshot(progress.data||[],answers.data||[]);message();
+ }catch(e){if(id===request){renderWorkbookProgress([],[],false,'Could not retrieve your progress. Refresh to try again.');message('Could not retrieve your workbook progress. Refresh this page to try again.');}}
 }
 try{
  const cfg=window.FFB_SUPABASE||{};
