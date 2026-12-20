@@ -91,7 +91,7 @@ function renderAccount(){
  document.getElementById('auth-panel').classList.toggle('hidden',signed&&!recovery);
 }
 function renderLessonCards(done,counts){
- grid.querySelectorAll('.section-card').forEach((card,i)=>{const complete=done.has(sections[i].id),n=counts[i]||0,pct=complete?100:Math.min(100,Math.round(n/answerTotals[i]*100));card.classList.toggle('is-complete',complete);card.classList.toggle('is-started',!complete&&n>0);card.classList.remove('is-next');card.querySelector('.section-number').textContent=complete?'✓':i===0?'I':String(i);card.querySelector('small').textContent=complete?'Lesson completed':n?'In progress':'Workbook section';card.querySelector('.soon').textContent=complete?'✓ COMPLETE':n?pct+'% FILLED':'OPEN LESSON';card.querySelector('.ffb-card-track').hidden=!n&&!complete;card.querySelector('.ffb-card-fill').style.width=pct+'%';});
+ grid.querySelectorAll('.section-card').forEach((card,i)=>{const complete=done.has(sections[i].id),n=counts[i]||0,pct=complete?100:Math.min(99,Math.round(Math.min(n,answerTotals[i]-1)/answerTotals[i]*100));card.classList.toggle('is-complete',complete);card.classList.toggle('is-started',!complete&&n>0);card.classList.remove('is-next');card.querySelector('.section-number').textContent=complete?'✓':i===0?'I':String(i);card.querySelector('small').textContent=complete?'Lesson completed':n?'In progress':'Workbook section';card.querySelector('.soon').textContent=complete?'✓ COMPLETE':n?pct+'% COMPLETE':'OPEN LESSON';card.querySelector('.ffb-card-track').hidden=!n&&!complete;card.querySelector('.ffb-card-fill').style.width=pct+'%';});
 }
 async function loadProgress(){
  if(!supabase||!user)return;
