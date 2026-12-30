@@ -83,12 +83,12 @@ function compute(c,g){
  const coins=earned-inventory(g).spent;
  return {exerciseCount,total,level,completed,finished,checks,counts,answers,sheets,earned,coins,next:levels[level]?.[0]-total,medals:c.medals,topics:c.topics,skin:c.skin};
 }
-const prices=[50,100,150,250,500,750,1000,125,200,400];
+const prices=[50,100,150,250,500,750,1000,125,200,400,75,120,160,220];
 // Bundle owners can return individual decorations for their share of the bundle.
 // Previously purchased singles retain their full value.
 function inventory(g){
  const bundle=g.owned.includes(6), singles=g.owned.filter(i=>i!==6);
- const rest=g.bundleItems||prices.map((_,i)=>i).filter(i=>i!==6&&!singles.includes(i));
+ const rest=g.bundleItems||prices.slice(0,10).map((_,i)=>i).filter(i=>i!==6&&!singles.includes(i));
  const excluded=g.excluded||[], sum=rest.reduce((n,i)=>n+prices[i],0);
  let running=0;
  const cost=prices.slice();
@@ -200,7 +200,7 @@ function draw(){
     const current=$('.lesson-panel.is-active');
     const pending=[...(current?.querySelectorAll('[data-answer]')||[])].filter(f=>!context.filled(context.rows.get(f.dataset.answer))).length;
     const message=account&&pending?'<p>'+pending+' unanswered in this topic. Skip any fields that do not apply.</p>':'';
-    modal('Blueprint Coach','<p>'+tips[idx]+'</p>'+message+'<p>'+tasks[idx]+'</p><p>Read '+verses[idx]+'.</p><a href="/journey/#settings">Coach settings</a>');
+    modal('Blueprint Coach','<p>'+tips[idx]+'</p>'+message+'<p>'+tasks[idx]+'</p><p>Read '+verses[idx]+'.</p>');
    };
   all('.ffb-map-stop').forEach((b,j)=>{
    const p=document.getElementById(b.getAttribute('aria-controls')),n=p.querySelectorAll('[data-answer]').length;
@@ -227,6 +227,16 @@ function change(fn){
 }
 const api=window.FFBGame={receive,saved,full,mark,levels,total:0,change,inventory,trade,modal,toast,tips,tasks,names,verses,ids,groups,prices,safe,chime,
  get data(){return game},get user(){return account},get client(){return client},get stats(){return compute(context,game)}};
+const modeKey='ffb-display-mode';
+function setMode(mode){
+ const dark=mode==='dark';
+ document.documentElement.dataset.ffbMode=dark?'dark':'light';
+ $('#ffb-mode')?.setAttribute('aria-checked',String(dark))
+}
+function readMode(){try{return localStorage.getItem(modeKey)}catch{return 'light'}}
+if(document.documentElement)setMode(readMode());
+addEventListener('storage',e=>{if(e.key===modeKey)setMode(e.newValue)});
+addEventListener('pageshow',()=>setMode(readMode()));
 function nav(){
  if(home&&!$('#workbook'))$('#section-grid')?.closest('section')?.setAttribute('id','workbook');
  if(home&&location.hash==='#workbook')$('#workbook')?.scrollIntoView();
@@ -234,7 +244,18 @@ function nav(){
  const links=[['/welcome/','Home'],['/welcome/#workbook','Workbook'],['/journey/#garden','My Journey'],['/journey/#store','Garden store']];
  const bar=document.createElement('nav');bar.id='bp-nav';bar.setAttribute('aria-label','Workbook shortcuts');
  bar.innerHTML=links.map(([url,label],i)=>'<a href="'+url+'"><span aria-hidden="true">'+['⌂','▤','♧','★'][i]+'</span>'+label+'</a>').join('');document.body.append(bar);
- const m=$('.ffb-menu-items');if(m)for(let i of [3]){const a=document.createElement('a');a.href=links[i][0];a.textContent=links[i][1];m.prepend(a)}
+ const m=$('.ffb-menu-items');
+ if(m){
+  const toggle=document.createElement('button');toggle.id='ffb-mode';toggle.type='button';
+  toggle.setAttribute('role','switch');toggle.setAttribute('aria-label','Dark mode');
+  toggle.innerHTML='<span>Light</span><i aria-hidden="true"></i><span>Dark</span>';
+  toggle.onclick=()=>{
+   const mode=toggle.getAttribute('aria-checked')==='true'?'light':'dark';
+   setMode(mode);try{localStorage.setItem(modeKey,mode)}catch{}
+  };
+  m.append(toggle);setMode(readMode())
+ }
+ if(m)for(let i of [3]){const a=document.createElement('a');a.href=links[i][0];a.textContent=links[i][1];m.prepend(a)}
 }
 addEventListener('DOMContentLoaded',nav);
 })();

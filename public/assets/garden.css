@@ -118,3 +118,63 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 @keyframes gardenGlow{to{opacity:.42;transform:scale(.87)}}
 @keyframes gardenFlight{35%{transform:translate(24px,-42px)}70%{transform:translate(52px,-13px)}to{transform:translate(79px,-36px)}}
 @keyframes gardenFlap{to{transform:scaleX(.32) rotate(12deg)}}
+
+#certificate{padding:clamp(16px,3vw,24px);scroll-margin-top:98px}
+#certificate h2{font:700 23px 'Source Serif 4',Georgia,serif;margin:0 0 6px;color:#003a5b}
+#certificate p{margin:0}
+#certificate :is(input,button){max-width:100%;margin:6px 6px 0 0}
+.ffb-menu .ffb-menu-items{max-height:calc(100dvh - 110px);overflow-y:auto;max-width:calc(100vw - 24px);overscroll-behavior:contain}
+.ffb-menu-items #ffb-mode{display:flex;justify-content:center;align-items:center;gap:12px;min-height:48px}
+#ffb-mode i{display:block;width:48px;height:26px;border-radius:30px;background:#446479;padding:3px}
+#ffb-mode i:before{content:"";display:block;background:#fff;width:20px;height:20px;border-radius:50%;box-shadow:0 1px 3px #00223866}
+#ffb-mode[aria-checked=true] i{background:#eeb223}
+#ffb-mode[aria-checked=true] i:before{background:#122d40;transform:translateX(22px)}
+#ffb-mode:focus-visible{outline:3px solid #eeb223;outline-offset:-3px}
+@media(prefers-reduced-motion:no-preference){#ffb-mode i:before{transition:transform .2s}}
+@media screen {
+ html[data-ffb-mode=dark]{color-scheme:dark;--night:#091b28;--surface:#112d40;--raised:#1c3d52;--edge:#396079;--type:#edf6fa;--secondary:#bed4e2;--accent:#ffcf62}
+ html[data-ffb-mode=dark] :is(body,main,.journey-page,.section,.hero,.accordion-ready,.ffb-journey,.ffb-map-viewport,.ffb-map-route){background:var(--night)!important;color:var(--type)!important}
+ html[data-ffb-mode=dark] :is(.bp-card,.panel,.section-card,.welcome-tag,.lesson-panel,.lesson-panel .topic-content,.ffb-journey-head,.ffb-journey-sub,aside,.ffb-account-dialog,.auth-panel,dialog,.ffb-menu-items,.ffb-certificate,.ffb-achievement-collection,.ffb-footer-notes-panel,.study-library,article:not(.accordion-ready),#garden #ffb-rewards,#bp-modal){background:var(--surface)!important;color:var(--type)!important;border-color:var(--edge)!important}
+ html[data-ffb-mode=dark] :is(.ffb-menu-items a,.ffb-menu-items button):not(#open-account),html[data-ffb-mode=dark] :is(.bp,.bp-card,.ffb-rewards){--ink:var(--type);--foam:var(--raised);color:var(--type)!important;background-color:var(--surface)!important}
+ html[data-ffb-mode=dark] :is(.ffb-menu-items :is(a,button):hover,.lesson-panel[open] summary,.lesson-panel summary:hover,.section-card:hover,.ffb-map-caption,.ffb-achievement,.bp-unlocks,.bp-shop>div,.bp-win,.ffb-map-back,.topic-number,.worksheet-label,.topic-nav button,.ffb-topic-jump,.section-card .soon,.section-number,.auth-actions button,select,input:not([type=checkbox]),textarea,th,td,.ffb-skin-option,.ffb-challenge-line){background:var(--raised)!important;color:var(--type)!important;border-color:var(--edge)!important}
+ html[data-ffb-mode=dark] :is(h1,h2,h3,h4,.topic-title,.lesson-panel summary,.ffb-journey-position,.section-card strong,.progress-head,.auth-switch,.ffb-map-label,.ffb-journey-sub-title,.ffb-challenge-line strong,.ffb-achievement strong,#journey-title){color:var(--type)!important}
+ html[data-ffb-mode=dark] :is(.muted,.lead,.eyebrow,.hero small,.ffb-note,.ffb-time,.bp small,.bp-time,.progress-numbers,.ffb-achievement small,.ffb-journey-head p,.ffb-challenge-line p,.ffb-map-count,.ffb-journey-position-text,.ffb-map-caption span){color:var(--secondary)!important}
+ html[data-ffb-mode=dark] :is(.bp a:not(.gold),.topic-content a,.ffb-next-link,.ffb-journey-head a,.ffb-map-stop[aria-current=step] .ffb-map-label,main nav a,.auth-panel a,.ffb-account-dialog a){color:var(--accent)!important}
+ html[data-ffb-mode=dark] .bp button:not(.gold){background:var(--raised);color:var(--type);border-color:var(--edge)}
+ html[data-ffb-mode=dark] #garden .bp-shop button:enabled:not(.planted button){color:#002b44}
+ html[data-ffb-mode=dark] :is(#garden .planted,.ffb-achievement.earned,.section-card.is-complete){background:#163f3c!important;border-color:#4a9984!important}
+ html[data-ffb-mode=dark] :is(mark,mark *,.btn,.bp .gold,.ffb-milestone){color:#08293c!important}
+ html[data-ffb-mode=dark] :is(input,textarea)::placeholder{color:#bccfdc}
+ html[data-ffb-mode=dark] :is(.ffb-menu-items a,.ffb-menu-items button):not(#open-account):hover{background:var(--raised)!important}
+}
+#garden .build-next{margin-top:10px;font-size:.94rem}
+#garden .bp-lots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin:1rem 0 0}
+#garden [data-lot]{padding:.7rem .35rem;font-size:clamp(.78rem,2vw,1rem);border-radius:12px 12px 0 0}
+#garden [data-lot][aria-pressed=true]{background:#003a5b;color:#fff;border-bottom:4px solid #eeb223}
+#garden #build-plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:10px;padding:14px;background:var(--foam);border-radius:0 0 14px 14px;margin-bottom:18px}
+#build-plan>div{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start}
+#garden #build-plan a{min-height:32px}
+#garden .bp-shop>div:target{outline:3px solid #eeb223}
+#bp-modal.bp-panorama{width:min(97vw,1440px);max-width:97vw;padding:12px;max-height:96dvh;overflow:auto}
+#bp-modal.bp-panorama h2{display:none}
+#bp-modal.bp-panorama form{float:right}
+#large-view{clear:both;max-height:calc(95dvh - 90px);overflow:auto;border-radius:14px;margin-top:.5rem;overscroll-behavior:contain}
+#large-view svg{display:block;width:100%;max-height:calc(95dvh - 90px)}
+#large-view.zoomed svg{width:max(185%,900px);height:auto;max-width:none;max-height:none}
+.turn{animation:countryTurn 16s linear infinite}
+path.turn{transform-origin:0 0}
+.homesteadSmoke{animation:smokeRise 6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes countryTurn{to{transform:rotate(360deg)}}
+@keyframes smokeRise{0%{opacity:0}20%{opacity:.62}100%{transform:translate(-48px,-84px) scale(2);opacity:0}}
+@media(max-width:580px){
+ #garden{padding:12px}
+ #garden #build-plan{grid-template-columns:1fr 1fr;font-size:14px}
+ #garden .bp-row{font-size:14px}
+ #bp-land{width:calc(100% + 24px);margin:12px -12px 6px;border-radius:0}
+}
+@media screen{
+ html[data-ffb-mode=dark] :is(#garden summary,.ffb-journey-head strong,.ffb-journey-head small,.lesson-panel summary *,#bp-modal h2,.ffb-map-caption strong,.ffb-map-caption small){color:var(--type)!important}
+ html[data-ffb-mode=dark] #garden .bp-shop .planted button{color:#123b31}
+ html[data-ffb-mode=dark] #garden #build-plan{background:var(--raised)}
+ html[data-ffb-mode=dark] #garden .bp-unlocks{background:var(--raised)!important}
+}

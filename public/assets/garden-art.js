@@ -45,8 +45,76 @@ window.BlueprintArt=(()=>{
   const scale=.53+n*.049+s.medals.length*.017;
   const glint=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path class="glow" fill="#fff6bd" d="M0-16L4-4L14 0L4 4L0 16L-4 4L-14 0L-4-4Z"/></g>`;
   const trees=many(n,i=>['Silver Maple','Autumn Maple','Evergreen','Blossoming Apple Tree','Cedar','Lighthouse','Golden Harvest','Golden Fruit Tree'][i]+' · ');
-  return `<svg viewBox="0 0 1000 500" role="img" aria-label="Mountain Sunrise with a growing Classic Oak. ${n?'Lakeside Retreat · ':''}${trees}${['Butterflies','Birdhouse','Flowers','Fountain','Golden Oak','Northern lights','','Birds','Bridge and bench','Waterfall'].filter((v,i)=>v&&has(i)).join(', ')}" xmlns="http://www.w3.org/2000/svg">
+  const at=(x,y,art,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${art}</g>`;
+  const tier=(xp,art)=>s.total>=xp?`<g data-xp="${xp}">${art}</g>`:'';
+  const box=(x,y,w,h,c,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+  const pane=(x,y)=>at(x,y,`<path fill="#376562" d="M-7-5h49v51H-7Z"/>${box(0,0,35,46,'#fff0c9')}${box(4,4,27,38,'url(#glass)')}<path stroke="#fff1c9" stroke-width="3" d="M17 0v44M0 22h35"/>`);
+  const bush=(x,y,k)=>at(x,y,`<path fill="#215946" d="M-44 0Q-52-29-22-28Q-5-70 20-34Q51-33 47 0Z"/><path fill="#458557" d="M-45-6Q-50-31-22-28Q-4-68 20-34Q34-36 38-23Q2-34-13-12Z"/><path fill="#7fa64a" d="M-21-29Q-6-65 20-34Q-5-41-21-29Z"/>`,k);
+  const fence=qty=>many(qty,i=>at(i*24,0,`<path fill="#dfcf9c" d="M0-31h24v7H0Zm0 17h24v7H0Z"/><path fill="#fff5d1" d="M0 0v-40l7-7 7 7V0Z"/>`));
+  const home=at(185,641,`
+    <ellipse rx="158" ry="20" fill="#2e6245" opacity=".47"/>
+    ${tier(1000,'<path fill="#9c4938" d="M52-113v-87h37v87Z"/>'+box(47,-202,47,12,'#6f3f35')+many(3,i=>`<circle class="homesteadSmoke" style="animation-delay:-${i*2}s" cx="70" cy="-211" r="12" fill="#fff5d9" opacity=".65"/>`))}
+    <path fill="#bf793e" d="M-107 0v-100l30-46h178l24 46V0Z"/>
+    <path fill="#fff0c5" d="M-117 0v-101h225V0Z"/>
+    ${many(8,i=>box(-117,-97+i*12,225,2,'#e6cb98'))}
+    <path fill="#663a30" d="M-139-91l39-77h196l45 77Z"/>
+    <path fill="url(#tile)" d="M-139-101l39-74h196l45 74Z"/>
+    ${many(4,i=>box(-103-i*8,-166+i*16,204+i*17,3,'#a44730'))}
+    <path fill="#fff0cc" d="M-58 0v-128L0-188l58 60V0Z"/>
+    <path fill="#a8402b" d="M-76-124L0-206l76 82H59L0-184l-59 60Z"/>
+    <path stroke="#ffda93" stroke-width="6" fill="none" d="M-74-128L0-207l74 79"/>
+    <circle cy="-137" r="20" fill="#875239"/><circle cy="-137" r="14" fill="url(#glass)"/>
+    <path stroke="#fff2c0" stroke-width="3" d="M-15-137h30M0-152v30"/>
+    ${pane(-101,-72)+pane(65,-72)}
+    ${box(-27,-87,54,87,'#92653d',5)+box(-21,-81,42,81,'#286361',3)+box(-14,-73,28,28,'url(#glass)',3)}
+    <circle cx="13" cy="-34" r="4" fill="#ffcd52"/>
+    ${tier(300,'<path fill="#155057" d="M-80-72l18-28H62l18 28Z"/>'+box(-80,-73,160,8,'#eba95a')+[-66,56].map(x=>box(x,-66,10,68,'#fff9da')).join('')+box(-81,-5,162,12,'#b67848')+box(-40,5,80,8,'#dfaf77'))}
+    ${add(10,[-42,42].map(x=>at(x,-49,'<circle class="glow" r="30" fill="url(#halo)"/>'+box(-9,-11,18,25,'#593b29',3)+box(-6,-8,12,18,'#ffcf42')+'<path fill="#543223" d="M-12-10L0-22l12 12Z"/>'+glint(0,1,.56))).join(''))}
+    ${bush(-106,6,.94)+bush(103,6,.76)}
+  `);
+  const chapel=at(841,646,`
+    <ellipse rx="149" ry="20" fill="#305d48" opacity=".45"/>
+    <path fill="#ceb88e" d="M-111 0v-105h229V0Z"/>
+    <path fill="#fff5d8" d="M-111 0v-102L0-168l111 66V0Z"/>
+    <path fill="#1f4756" d="M-139-93L0-190l139 97H111L0-163l-111 70Z"/>
+    <path d="M-137-100L0-191l137 91" stroke="#518499" stroke-width="8" fill="none"/>
+    ${[-79,79].map(x=>at(x,-30,`<path d="M-16 0v-43Q-16-59 0-66Q16-59 16-43V0Z" fill="${s.total>=600?'url(#glass)':'#6692a0'}" stroke="#d3b581" stroke-width="5"/>${tier(600,'<path fill="#b74d43" d="M0-54l12 20L0-16l-12-18Z"/><path d="M0-64V0M-14-35h28" stroke="#fff6d8" stroke-width="3"/>')}`)).join('')}
+    <path fill="#eddcb8" d="M-42 0v-186h84V0Z"/>${box(-35,-188,70,188,'#fff9e6')}
+    <path fill="#1c485d" d="M-50-179L0-246l50 67Z"/><path fill="#376f7d" d="M-50-179L0-246v67Z"/>
+    <path stroke="#734326" stroke-width="8" d="M0-240v-39m-14 14h28"/>
+    <path stroke="#ffcf64" stroke-width="4" d="M0-240v-39m-14 14h28"/>
+    ${box(-24,-167,48,44,'#32536a',13)}
+    ${tier(1500,'<g class="swing"><path d="M-19-132q8-8 7-17a12 12 0 0 1 24 0q-1 9 7 17Z" fill="#ffd15e"/><circle cy="-130" r="4" fill="#d28e32"/></g>')}
+    <path d="M-28 0v-53a28 28 0 0 1 56 0V0Z" fill="#994932" stroke="#d3ab76" stroke-width="5"/><path d="M0-79V0" stroke="#693928" stroke-width="3"/>
+    ${box(-44,-4,88,9,'#e7ccaa')+box(-52,5,104,7,'#aa9375')}
+    ${add(12,at(0,-100,'<circle r="22" fill="#1d5064"/><circle r="17" fill="#fff3c6"/><path d="M0 0L-9-5" stroke="#243c50" stroke-width="4"/><path class="turn" d="M0 0V-15" stroke="#243c50" stroke-width="3"/>'))}
+    ${bush(-111,3,.77)+bush(106,6,1)}
+  `,.89);
+  const beds=many(4,i=>at(i%2?559:350,579+Math.floor(i/2)*98,`
+    <path fill="#8a5834" d="M0 0l14-54h66L94 0v13H0Z"/><path fill="#c9935a" d="M0 0l14-54h66L94 0Z"/><path fill="#673f2f" d="M7-6l12-42h55L86-6Z"/>
+    ${many(6,j=>at(24+j%3*22,-12-Math.floor(j/3)*23,`<path fill="#73aa40" d="M0 0q-16 0-13-14Q0-14 0-3q-2-15 13-16Q16-4 0 0Z"/>${s.medals.length>i*2?'<circle cy="-4" r="7" fill="'+['#ff7245','#e9bc4f','#bc81c2','#fddd85'][i]+'"/>':''}`))}
+  `));
+  const country=`<g data-land="country">
+    <path d="M0 499H1000V830H0Z" fill="url(#pasture)"/>
+    <path fill="#ffe0a2" d="M450 499Q487 548 461 661Q443 706 307 830H729Q475 695 553 598L562 499Z"/>
+    <path fill="none" stroke="#ffe0a2" stroke-width="34" d="M507 701Q193 768 185 638M504 706Q832 770 841 645"/>
+    ${many(100,i=>at(i*127%1000,510+i*31%312,'<path fill="#d9e77b" opacity=".52" d="M0 0l-4-9 6 6 5-11-1 14Z"/>'))}
+    ${tier(3000,at(0,545,fence(19))+at(574,545,fence(18)))}
+    ${tier(2200,at(380,511,'<path fill="#9cd7c4" stroke="#fff6da" stroke-width="6" d="M-53 0v-45L0-82l53 37V0Z"/><path stroke="#fffbe4" d="M-52-43H52M-20 0v-43L0-82l20 39V0" stroke-width="5" fill="none"/>'+bush(0,0,.48)))}
+    ${add(13,at(626,515,'<path fill="#f7dda6" d="M-31 0l14-106h34L31 0Z"/><path fill="#b44c36" d="M-31-91L0-122l31 31Z"/>'+box(-9,-25,18,25,'#784f35')+at(0,-85,'<g class="turn">'+many(4,i=>`<path transform="rotate(${i*90})" d="M0 0V-65H16L8-27H2V0Z" stroke="#744123" stroke-width="3" fill="#ffefc5"/>`)+'<circle r="9" fill="#aa5233"/></g>')))}
+    <g data-site="Country home">${home}</g><g data-site="Church">${chapel}</g>
+    ${s.total<100?many(4,i=>at(i%2?559:350,579+Math.floor(i/2)*98,'<path fill="#7f5a3a" d="M0 0l14-54h66L94 0Z"/>'+many(3,j=>box(17,-14-j*15,60,5,'#bd9160',3)) )):tier(100,beds)}
+    ${add(11,at(720,723,box(-31,-7,62,9,'#70422b')+many(4,i=>box(-27+i*3,-21-i*13,54-6*i,15,'#ffc743',7))+'<circle cy="-17" r="7" fill="#784415"/>'+many(3,i=>at(i*24-43,-66-i%2*17,'<g class="soar"><circle cy="-5" r="5" fill="#fff"/><ellipse rx="7" ry="4" fill="#ffdb4d" stroke="#453829" stroke-width="3"/></g>',.74))))}
+    ${tier(4000,at(500,778,'<path d="M-97 0v-53a97 80 0 0 1 194 0V0" stroke="#775232" stroke-width="14" fill="none"/>'+many(22,i=>at(Math.cos(i*.1496)*97,-53-Math.sin(i*.1496)*80,'<circle r="16" fill="#31704a"/><circle cx="3" cy="-3" r="7" fill="#ffaba0"/>'))))}
+    ${tier(5000,many(3,i=>at(6+i*329,736,'<path stroke="#65442f" stroke-width="3" fill="none" d="M0 56V0Q164 70 329 0V56"/>'+many(11,j=>at(15+j*30,35-35*((j-5)/5.5)**2,'<circle class="glow" r="18" fill="url(#halo)"/><circle r="6" fill="#fff6b6"/>')))))}
+    ${many(22,i=>bush(i<11?i*31:1000-(i-11)*31,834,.89+(i*17%7)/10))}
+    ${many(15,i=>at((i%2?689:4)+i*47%288,794+i*13%35,glint(0,0,.55)))}
+  </g>`;
+  return `<svg viewBox="0 0 1000 830" role="img" aria-label="Mountain Sunrise with a growing Classic Oak, country home, garden and church. ${n?'Lakeside Retreat · ':''}${trees}${['Butterflies','Birdhouse','Flowers','Fountain','Golden Oak','Northern lights','','Birds','Bridge and bench','Waterfall','Porch lanterns','Garden beehive','Church clock','Windmill'].filter((v,i)=>v&&has(i)).join(', ')}" xmlns="http://www.w3.org/2000/svg">
   <defs>
+  <linearGradient id="tile" x2="0" y2="1"><stop stop-color="#ec9050"/><stop offset="1" stop-color="#bd4d34"/></linearGradient>
+  <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#f8a842"/><stop offset="1" stop-color="#fff6b5"/></linearGradient>
+  <linearGradient id="pasture" x2="0" y2="1"><stop stop-color="#387c58"/><stop offset=".4" stop-color="#a8c85d"/><stop offset="1" stop-color="#4d934c"/></linearGradient>
   <linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#528faf"/><stop offset=".48" stop-color="#f8be98"/><stop offset="1" stop-color="#fff4bc"/></linearGradient>
   <radialGradient id="halo"><stop stop-color="#fff4a6"/><stop offset="1" stop-color="#ffdf97" stop-opacity="0"/></radialGradient>
   <linearGradient id="dusk"><stop stop-color="#224977" stop-opacity="0"/><stop offset="1" stop-color="#152c59"/></linearGradient>
@@ -71,7 +139,7 @@ window.BlueprintArt=(()=>{
   ${earn(6,'Lighthouse','<path d="M168 243l7-61h18l8 61" fill="#fff5df"/><path d="M170 221h27l-2-16h-23M166 178l18-16 18 16v9h-36Z" fill="#a9482b"/>'+glint(184,184,.85))}
   ${add(9,'<path fill="#50687a" d="M0 157L84 163L121 219L125 271H0Z"/><path fill="#7cd5e1" d="M18 164H79L117 277H0Z"/><ellipse cx="57" cy="276" rx="83" ry="11" fill="#ccf6ef"/>'+many(6,i=>`<path class="water" stroke="#fff" stroke-width="5" stroke-dasharray="14 9" d="M${24+i*9} 165l${i*8-15} 106"/>`))}
   <path fill="url(#lawn)" d="M0 314Q172 356 340 300Q538 239 729 279T1000 247V500H0Z"/>
-  <path fill="#ffe0a2" opacity=".84" d="M525 360Q321 397 486 434Q552 454 403 500H613Q660 455 526 426Q366 396 525 360"/>
+  <path fill="#ffe0a2" opacity=".84" d="M525 360Q321 397 486 434Q552 454 450 500H562Q620 455 526 426Q366 396 525 360"/>
   ${many(126,i=>`<path d="M${i*137%1000} ${344+i*47%155}l-6-9 8 6 5-11-2 14Z" fill="${i%2?'#d3df78':'#2d7045'}" opacity=".43"/>`)}
   ${earn(7,'Golden Harvest',many(27,i=>`<g transform="translate(${832+i*6} ${463+i*17%29}) rotate(${i%9*4-16})"><path stroke="#f4bd42" stroke-width="3" d="M0 0v-54"/><ellipse cy="-55" rx="5" ry="16" fill="#ffda64"/></g>`))}
   ${earn(1,'Silver Maple',wood('Silver Maple',orchard(57,357,.44,'#9ec0a0','',1)))}
@@ -83,16 +151,17 @@ window.BlueprintArt=(()=>{
   <ellipse cx="500" cy="367" rx="${96*scale}" ry="14" fill="#275840" opacity=".34"/>
   ${wood('Classic Oak',orchard(500,368,scale,oak,n===8?'#ffd456':''))}
   ${add(4,wood('Golden Oak',orchard(891,394,.47,'#df9e28','#fff294')+glint(858,286,.8)+glint(920,331,.6)))}
-  ${add(8,'<g fill="none" stroke="#804b2e" stroke-width="9"><path d="M83 334Q177 266 265 322M84 310Q177 243 265 298M109 295v25m37-39v24m38-28v24m36-19v24M707 395h110m-98-26h88m-87 6v43m84-43v43"/></g><path d="M706 389h112" stroke="#fac57f" stroke-width="6"/>'+glint(805,363,.83))}
+  ${add(8,'<g fill="none" stroke="#804b2e" stroke-width="9"><path d="M83 334Q177 266 265 322M84 310Q177 243 265 298M109 295v25m37-39v24m38-28v24m36-19v24M692 395h100m-92-26h84m-82 6v43m78-43v43"/></g><path d="M691 389h102" stroke="#fac57f" stroke-width="6"/>'+glint(780,363,.83))}
   ${add(1,'<path d="M613 390V301" stroke="#8d562a" stroke-width="8"/><g class="swing"><path fill="#ffc04b" d="M590 319v-36l23-21 23 21v36Z"/><path stroke="#93452c" stroke-width="9" d="M582 288l31-29 31 29" fill="none"/><circle cx="613" cy="294" r="9" fill="#462f21"/></g>')}
   ${add(3,'<g fill="none" stroke="#52bfe4" stroke-width="9"><path id="jets" d="M215 398q-3-108-42-22m42 22q6-108 42-22"/><use href="#jets" stroke="#e8ffff" stroke-dasharray="12 11" stroke-width="5" class="water"/></g><path fill="#567b90" d="M150 384h130q-2 30-54 32l21 22h-64l20-22q-46-2-53-32"/><ellipse cx="215" cy="383" rx="65" ry="9" fill="#96ebfe"/>' )}
-  ${add(2,many(54,i=>`<g transform="translate(${i%2?12+i*71%355:621+i*37%360} ${453+i*31%48})"><g class="swing"><path stroke="#33683c" stroke-width="4" d="M0 0v-23"/><path fill="${['#fc866c','#ffcf43','#fdf6ed','#db9ce3'][i%4]}" d="M0-22q-20 1-7-10q6-15 13-2q16 13-6 12"/><circle cy="-29" r="3" fill="#673a29"/></g></g>`))}
+  ${add(2,many(54,i=>`<g transform="translate(${i%2?12+i*43%312:688+i*67%302} ${453+i*31%48})"><g class="swing"><path stroke="#33683c" stroke-width="4" d="M0 0v-23"/><path fill="${['#fc866c','#ffcf43','#fdf6ed','#db9ce3'][i%4]}" d="M0-22q-20 1-7-10q6-15 13-2q16 13-6 12"/><circle cy="-29" r="3" fill="#673a29"/></g></g>`))}
   ${add(7,birds)}
   ${s.medals.filter(b=>!b.id.startsWith('lesson-')).map((b,i)=>{
    const [x,y]=[[464,377],[446,385],[432,395],[435,406],[449,415],[477,421],[503,427],[527,432],[546,440],[556,450],[556,462],[544,476],[525,491]][i];
    return `<g data-medal="${b.id}" transform="translate(${x} ${y})"><ellipse rx="10" ry="5" fill="${b.color}" stroke="#fff5ce" stroke-width="2"/></g>`
   }).join('')}
-  ${add(0,many(6,i=>`<g transform="translate(${[109,288,367,558,660,830][i]} ${[354,388,236,420,207,378][i]})"><g class="soar" style="animation-delay:-${i}s"><g class="wings" fill="${['#ffac34','#ac83ff','#ff8865'][i%3]}" stroke="#472841" stroke-width="2.6"><path d="M0 0C-27-40-31-2-14 0C-22 18-4 19 0 0C4 19 22 18 14 0C31-2 27-40 0 0Z"/><path d="M0 8V-6l-5-7M0-6l5-7" fill="none"/></g></g></g>`))}
+  ${add(0,many(6,i=>`<g transform="translate(${[109,288,367,558,660,884][i]} ${[354,388,236,420,207,378][i]})"><g class="soar" style="animation-delay:-${i}s"><g class="wings" fill="${['#ffac34','#ac83ff','#ff8865'][i%3]}" stroke="#472841" stroke-width="2.6"><path d="M0 0C-27-40-31-2-14 0C-22 18-4 19 0 0C4 19 22 18 14 0C31-2 27-40 0 0Z"/><path d="M0 8V-6l-5-7M0-6l5-7" fill="none"/></g></g></g>`))}
+  ${country}
   </svg>`
  }
  return {map,garden}
