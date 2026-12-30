@@ -6,3 +6,11 @@ compatibility_date = "2026-12-06"
 directory = "./public"
 binding = "ASSETS"
 run_worker_first = ["/api/*", "/assets/financial-freedom-blueprint.pdf", "/blueprint", "/blueprint/", "/blueprint/index.html"]
+
+[[durable_objects.bindings]]
+name = "FFB_FOREST"
+class_name = "StewardshipForest"
+
+[[migrations]]
+tag = "ffb-forest-v1"
+new_sqlite_classes = ["StewardshipForest"]
