@@ -2,7 +2,40 @@
  const $=id=>document.getElementById(id);
  const icons=['🦋','🏠','🌷','⛲','🌳','🌌','','🐦','🌉','💧','🏮','🐝','🕰️','🌬️','🌱','🏡','🪟','🧱','🔔','🌿','🏡','🌹','✨','🏞️','🍂','🏔️','🌠','🗼','🌾','🌳','🍁','🌲','🌸','🌲','🍏','🌳','🍎','🪨','🥕','🍁','🍂'];
  const fmt=n=>n.toLocaleString('en-US');
- let last='',sceneKey='';
+ // Focal point and close-up width in the landscape's 1000 by 830 viewBox.
+ const focusAreas=[
+  [157,330,204],[613,307,160],[78,454,195],[215,375,204],[889,334,200],[725,69,365],null,
+  [206,104,200],[175,305,240],[65,220,174],[185,592,152],[720,682,132],[841,557,88],[626,438,211],
+  [394,594,205],[185,595,215],[910,590,109],[255,450,131],[841,517,84],[380,470,145],
+  [318,523,148],[500,710,274],[506,770,259],[292,253,271],[732,247,245],[745,110,212],
+  [856,56,212],[184,206,145],[902,440,199],[57,302,151],[938,250,194],[840,216,214],
+  [332,302,153],[765,261,147],[696,293,160],[500,210,385],[500,270,170],[488,431,180],
+  [396,594,200],[500,270,170],[500,270,170]
+ ];
+ let last='',sceneKey='',observer,fade;
+ function highlight(id,sold,inv){
+  const land=$('bp-land'),tip=$('bp-tip');
+  if(!tip||!land.firstElementChild)return;
+  const [x,y,w]=id>=36&&id!==37&&id!==38&&inv.owns(35)?[500,155,322]:focusAreas[id];
+  const left=Math.max(0,Math.min(1000-w,x-w/2)),top=Math.max(0,Math.min(830-w,y-w/2));
+  tip.insertAdjacentHTML('afterbegin',`<svg viewBox="${left} ${top} ${w} ${w}" aria-hidden="true"><use href="#homestead-picture"/></svg>`);
+  clearTimeout(fade);observer?.disconnect();
+  if(sold)return;
+  land.firstElementChild.insertAdjacentHTML('beforeend',`<g class="new-feature" aria-hidden="true" transform="translate(${x} ${y})">
+   <circle r="${w*.39}" stroke="#053455" stroke-width="7" fill="none"/>
+   <circle r="${w*.39}" stroke="#ffda54" stroke-width="5" fill="none" stroke-dasharray="13 5"/>
+   <path transform="translate(${w*.27} ${-w*.27})" d="M0-25L7-7L24 0L7 7L0 25L-7 7L-24 0L-7-7Z" stroke="#754d09" stroke-width="2" fill="#fff18d"/></g>`);
+  const marker=land.querySelector('.new-feature');
+  const show=()=>{
+   marker.classList.add('in-view');
+   fade=setTimeout(()=>marker.remove(),5000)
+  };
+  if(!window.IntersectionObserver){show();return}
+  observer=new IntersectionObserver(entries=>{
+   if(entries.some(e=>e.isIntersecting)){observer.disconnect();show()}
+  },{threshold:.25});
+  observer.observe(marker)
+ }
  window.renderBlueprint=(s,a)=>{
   const g=a.data,inv=a.inventory(g),access=!!a.user;
   const installed=a.catalog.filter(p=>inv.owns(p.id));
@@ -50,11 +83,19 @@
    ${groups.map(({name,items,count},i)=>`<section id="aisle-${i}" class="gold-aisle"><div class="bp-row"><h3>${name}</h3><small>${count} of ${items.length} installed</small></div><div class="bp-shop">${items.map(card).join('')}</div></section>`).join('')}`;
   $('store').querySelectorAll('button').forEach(b=>b.onclick=()=>{
    const id=Number(b.dataset.buy),sold=inv.owns(id);
+   const top=b.getBoundingClientRect?.().top;
    if(!b.isConnected||a.inventory(a.data).owns(id)!==sold||!a.trade(id))return;
    if(!sold)a.chime();
    const name=a.catalog.find(p=>p.id===id).name;
-   a.toast(name+(sold?' sold · +':' purchased · −')+inv.cost[id]+' gold');
-   $('garden').scrollIntoView({block:'start'});$('bp-land').focus({preventScroll:true})
+   // The catalog is re-rendered on a trade. Restore the same control without jumping to the scene.
+   const replacement=$('store').querySelector('[data-buy="'+id+'"]');
+   if(replacement){
+    replacement.focus({preventScroll:true});
+    const delta=replacement.getBoundingClientRect().top-top;
+    if(Math.abs(delta)>1)window.scrollBy({top:delta,behavior:'instant'})
+   }
+   a.toast(name+(sold?' sold · +':' added · −')+inv.cost[id]+' gold · '+fmt(Math.max(0,a.stats.gold))+' left');
+   highlight(id,sold,a.inventory(a.data))
   });
  }
 })();

@@ -196,3 +196,13 @@ path.turn{transform-origin:0 0}
 #garden .bp-shop button:focus-visible{outline-offset:2px}
 @media(max-width:480px){#garden #store{padding-inline:10px}#garden .bp-shop{gap:.5rem}#garden .gold-totals{font-size:.85rem}}
 @media screen{html[data-ffb-mode=dark] #garden .bp-shop button:disabled{color:#d1dee5;background:#112d40}}
+#garden .bp-shop>div{border:1px solid transparent}
+#garden .bp-shop>div small{min-height:3em;display:grid;align-items:center}
+#garden .bp-shop .planted{box-shadow:inset 0 4px 0 #3b875f}
+#bp-tip:not([hidden]):has(svg){display:flex;align-items:center;gap:12px;padding:9px 14px 9px 9px;max-width:min(92vw,410px);line-height:1.35}
+#bp-tip svg{display:block;flex:none;width:clamp(55px,19vw,88px);border-radius:9px;outline:1px solid #ffdc74;background:#8cad64}
+#bp-land .new-feature{pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ #bp-land .new-feature.in-view{animation:spotlight 5s ease both}
+ @keyframes spotlight{0%,35%,70%{opacity:1}20%,53%{opacity:.55}100%{opacity:0}}
+}

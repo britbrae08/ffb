@@ -40,7 +40,7 @@ window.BlueprintArt=(()=>{
   const has=window.FFBGame.inventory(g).owns;
   const add=(i,art)=>has(i)?`<g data-purchase="${i}">${art}</g>`:'';
   const wood=(name,art)=>'<g data-tree="'+name+'">'+art+'</g>';
-  const oak=i=>has(39)&&i%3===0?'#cf6649':has(40)&&i%3===1?'#eaae37':'#407b47';
+  const oak=i=>has(39)&&i%3===0?'#e7593d':has(40)&&i%3===1?'#ffc039':'#407b47';
   const scale=has(35)?1.26:.53;
   const glint=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path class="glow" fill="#fff6bd" d="M0-16L4-4L14 0L4 4L0 16L-4 4L-14 0L-4-4Z"/></g>`;
   const at=(x,y,art,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${art}</g>`;
@@ -66,7 +66,7 @@ window.BlueprintArt=(()=>{
     ${box(-27,-87,54,87,'#92653d',5)+box(-21,-81,42,81,'#286361',3)+box(-14,-73,28,28,'url(#glass)',3)}
     <circle cx="13" cy="-34" r="4" fill="#ffcd52"/>
     ${add(15,'<path fill="#155057" d="M-80-72l18-28H62l18 28Z"/>'+box(-80,-73,160,8,'#eba95a')+[-66,56].map(x=>box(x,-66,10,68,'#fff9da')).join('')+box(-81,-5,162,12,'#b67848')+box(-40,5,80,8,'#dfaf77'))}
-    ${add(10,[-42,42].map(x=>at(x,-49,'<circle class="glow" r="30" fill="url(#halo)"/>'+box(-9,-11,18,25,'#593b29',3)+box(-6,-8,12,18,'#ffcf42')+'<path fill="#543223" d="M-12-10L0-22l12 12Z"/>'+glint(0,1,.56))).join(''))}
+    ${add(10,[-42,42].map(x=>at(x,-49,'<circle class="glow" r="38" fill="url(#halo)"/>'+box(-9,-11,18,25,'#593b29',3)+box(-6,-8,12,18,'#ffcf42')+'<path fill="#543223" d="M-12-10L0-22l12 12Z"/>'+glint(0,1,.82))).join(''))}
     ${bush(-106,6,.94)+bush(103,6,.76)}
   `);
   const chapel=at(841,646,`
@@ -75,13 +75,13 @@ window.BlueprintArt=(()=>{
     <path fill="#fff5d8" d="M-111 0v-102L0-168l111 66V0Z"/>
     <path fill="#1f4756" d="M-139-93L0-190l139 97H111L0-163l-111 70Z"/>
     <path d="M-137-100L0-191l137 91" stroke="#518499" stroke-width="8" fill="none"/>
-    ${[-79,79].map(x=>at(x,-30,`<path d="M-16 0v-43Q-16-59 0-66Q16-59 16-43V0Z" fill="${has(16)?'url(#glass)':'#6692a0'}" stroke="#d3b581" stroke-width="5"/>${add(16,'<path fill="#b74d43" d="M0-54l12 20L0-16l-12-18Z"/><path d="M0-64V0M-14-35h28" stroke="#fff6d8" stroke-width="3"/>')}`)).join('')}
+    ${[-79,79].map(x=>at(x,-30,`<path d="M-16 0v-43Q-16-59 0-66Q16-59 16-43V0Z" fill="${has(16)?'url(#glass)':'#6692a0'}" stroke="#d3b581" stroke-width="5"/>${add(16,'<path fill="#c43554" d="M0-57l14 23L0-10l-14-24Z" stroke="#18619f" stroke-width="4"/><path d="M0-64V0M-14-35h28" stroke="#fff6d8" stroke-width="3"/>')}`)).join('')}
     <path fill="#eddcb8" d="M-42 0v-186h84V0Z"/>${box(-35,-188,70,188,'#fff9e6')}
     <path fill="#1c485d" d="M-50-179L0-246l50 67Z"/><path fill="#376f7d" d="M-50-179L0-246v67Z"/>
     <path stroke="#734326" stroke-width="8" d="M0-240v-39m-14 14h28"/>
     <path stroke="#ffcf64" stroke-width="4" d="M0-240v-39m-14 14h28"/>
     ${box(-24,-167,48,44,'#32536a',13)}
-    ${add(18,'<g class="swing"><path d="M-19-132q8-8 7-17a12 12 0 0 1 24 0q-1 9 7 17Z" fill="#ffd15e"/><circle cy="-130" r="4" fill="#d28e32"/></g>')}
+    ${add(18,'<g class="swing"><path d="M-22-131q8-8 8-18a14 14 0 0 1 28 0q0 10 8 18Z" fill="#ffcd38" stroke="#fff4bb" stroke-width="2"/><circle cy="-130" r="4" fill="#d28e32"/></g>')}
     <path d="M-28 0v-53a28 28 0 0 1 56 0V0Z" fill="#994932" stroke="#d3ab76" stroke-width="5"/><path d="M0-79V0" stroke="#693928" stroke-width="3"/>
     ${box(-44,-4,88,9,'#e7ccaa')+box(-52,5,104,7,'#aa9375')}
     ${add(12,at(0,-100,'<circle r="22" fill="#1d5064"/><circle r="17" fill="#fff3c6"/><path d="M0 0L-9-5" stroke="#243c50" stroke-width="4"/><path class="turn" d="M0 0V-15" stroke="#243c50" stroke-width="3"/>'))}
@@ -101,8 +101,8 @@ window.BlueprintArt=(()=>{
     ${add(13,at(626,515,'<path fill="#f7dda6" d="M-31 0l14-106h34L31 0Z"/><path fill="#b44c36" d="M-31-91L0-122l31 31Z"/>'+box(-9,-25,18,25,'#784f35')+at(0,-85,'<g class="turn">'+many(4,i=>`<path transform="rotate(${i*90})" d="M0 0V-65H16L8-27H2V0Z" stroke="#744123" stroke-width="3" fill="#ffefc5"/>`)+'<circle r="9" fill="#aa5233"/></g>')))}
     <g data-site="Country home">${home}</g><g data-site="Church">${chapel}</g>
     ${has(14)?add(14,beds):many(4,i=>at(i%2?559:350,579+Math.floor(i/2)*98,'<path fill="#7f5a3a" d="M0 0l14-54h66L94 0Z"/>'+many(3,j=>box(17,-14-j*15,60,5,'#bd9160',3))))}
-    ${add(38,many(4,i=>at(i%2?559:350,579+Math.floor(i/2)*98,many(6,j=>at(24+j%3*22,-16-Math.floor(j/3)*23,'<circle r="7" fill="'+['#ff7245','#e9bc4f','#bc81c2','#fddd85'][i]+'"/><path fill="#8bc558" d="M0-5Q-10-4-10-13Q-1-13 0-5Q1-13 10-13Q10-4 0-5Z"/>')))))}
-    ${add(11,at(720,723,box(-31,-7,62,9,'#70422b')+many(4,i=>box(-27+i*3,-21-i*13,54-6*i,15,'#ffc743',7))+'<circle cy="-17" r="7" fill="#784415"/>'+many(3,i=>at(i*24-43,-66-i%2*17,'<g class="soar"><circle cy="-5" r="5" fill="#fff"/><ellipse rx="7" ry="4" fill="#ffdb4d" stroke="#453829" stroke-width="3"/></g>',.74))))}
+    ${add(38,many(4,i=>at(i%2?559:350,579+Math.floor(i/2)*98,many(6,j=>at(24+j%3*22,-16-Math.floor(j/3)*23,'<circle r="9" stroke="#ffefbe" stroke-width="1.4" fill="'+['#ff7245','#e9bc4f','#bc81c2','#fddd85'][i]+'"/><path fill="#8bc558" d="M0-5Q-10-4-10-13Q-1-13 0-5Q1-13 10-13Q10-4 0-5Z"/>')))))}
+    ${add(11,at(720,723,box(-31,-7,62,9,'#70422b')+many(4,i=>box(-27+i*3,-21-i*13,54-6*i,15,'#ffc743',7))+'<circle cy="-17" r="7" fill="#784415"/>'+many(3,i=>at(i*24-43,-66-i%2*17,'<g class="soar"><circle cy="-5" r="7" fill="#fff"/><ellipse rx="7" ry="4" fill="#ffdb4d" stroke="#453829" stroke-width="3"/></g>',1.03))))}
     ${add(21,at(500,778,'<path d="M-97 0v-53a97 80 0 0 1 194 0V0" stroke="#775232" stroke-width="14" fill="none"/>'+many(22,i=>at(Math.cos(i*.1496)*97,-53-Math.sin(i*.1496)*80,'<circle r="16" fill="#31704a"/><circle cx="3" cy="-3" r="7" fill="#ffaba0"/>'))))}
     ${add(22,many(3,i=>at(6+i*329,736,'<path stroke="#65442f" stroke-width="3" fill="none" d="M0 56V0Q164 70 329 0V56"/>'+many(11,j=>at(15+j*30,35-35*((j-5)/5.5)**2,'<circle class="glow" r="18" fill="url(#halo)"/><circle r="6" fill="#fff6b6"/>')))))}
     ${many(22,i=>bush(i<11?i*31:1000-(i-11)*31,834,.89+(i*17%7)/10))}
@@ -120,11 +120,12 @@ window.BlueprintArt=(()=>{
   <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#ffeac0"/><stop offset=".4" stop-color="#8ec8c6"/><stop offset="1" stop-color="#398ea5"/></linearGradient>
   <linearGradient id="ribbon"><stop stop-color="#51ffd6"/><stop offset=".5" stop-color="#b1fcab"/><stop offset="1" stop-color="#bc9dff"/></linearGradient>
   </defs>
+  <g id="homestead-picture">
   <path fill="url(#dawn)" d="M0 0H1000V310H0Z"/>
   <circle cx="295" cy="132" r="193" fill="url(#halo)"/><circle cx="295" cy="132" r="53" fill="#fff8ca"/>
   <g fill="#fff4de" opacity=".53" class="bp-cloud"><path d="M-80 91Q55 86 71 65T130 63Q165 84 231 88ZM410 113Q490 98 515 84T571 87Q620 96 659 106Z"/></g>
-  ${add(26,'<path fill="url(#dusk)" d="M550 0H1000V225H550Z"/>'+many(22,i=>glint(690+i*73%301,12+i*29%103,.24+i%3*.12)))}
-  ${add(5,'<g class="aurora"><path d="M395 0H1000V160Q790 6 640 71T395 0Z" fill="url(#dusk)"/>'+many(14,i=>`<path d="M398 ${-45+i*4}Q542 122 700 ${51+i*2}T1020 ${72+i*5}" stroke="url(#ribbon)" stroke-width="7" opacity="${.045+i*.018}" fill="none"/>`)+'</g>')}
+  ${add(26,'<path fill="url(#dusk)" d="M550 0H1000V225H550Z"/>'+many(22,i=>glint(690+i*73%301,12+i*29%103,.4+i%3*.2)))}
+  ${add(5,'<g class="aurora"><path d="M395 0H1000V160Q790 6 640 71T395 0Z" fill="url(#dusk)"/>'+many(14,i=>`<path d="M398 ${-45+i*4}Q542 122 700 ${51+i*2}T1020 ${72+i*5}" stroke="url(#ribbon)" stroke-width="7" opacity="${.045+i*.028}" fill="none"/>`)+'</g>')}
   <path fill="#9399a3" d="M0 147L154 103L251 172L425 75L543 176L637 123L911 201L1000 130V295H0Z"/>
   <path fill="#5d8093" d="M0 160L96 93L226 202L369 140L475 207L562 150L609 157L745 80L902 187L1000 115V308H0Z"/>
   <path fill="#395f78" d="M96 93L226 202L180 190L126 163ZM745 80L902 187L784 162L717 191L761 143Z"/>
@@ -147,20 +148,21 @@ window.BlueprintArt=(()=>{
   ${add(33,wood('Cedar',pine(765,323,.91,'#386251')))}
   ${add(34,wood('Golden Fruit Tree',orchard(696,352,.45,'#56803f','#ffdf41')))}
   <ellipse cx="500" cy="367" rx="${96*scale}" ry="14" fill="#275840" opacity=".34"/>
-  ${wood('Classic Oak',orchard(500,368,scale,oak,has(36)?'#ffd456':''))}
+  ${wood('Classic Oak',orchard(500,368,scale,oak,has(36)?'#ffdb43':''))}
+  ${has(36)?at(500,368,many(10,i=>at(Math.sin(i*2.4)*Math.sqrt(i)*23,-175+Math.cos(i*2.4)*Math.sqrt(i)*16,'<circle r="10" fill="#ffce33" stroke="#9b5c19" stroke-width="2"/><circle cx="-3" cy="-3" r="3" fill="#fffbd1"/>')),scale):''}
   ${add(4,wood('Golden Oak',orchard(891,394,.47,'#df9e28','#fff294')+glint(858,286,.8)+glint(920,331,.6)))}
-  ${add(8,'<g fill="none" stroke="#804b2e" stroke-width="9"><path d="M83 334Q177 266 265 322M84 310Q177 243 265 298M109 295v25m37-39v24m38-28v24m36-19v24M692 395h100m-92-26h84m-82 6v43m78-43v43"/></g><path d="M691 389h102" stroke="#fac57f" stroke-width="6"/>'+glint(780,363,.83))}
+  ${add(8,'<g fill="none" stroke="#804b2e" stroke-width="11"><path d="M83 334Q177 266 265 322M84 310Q177 243 265 298M109 295v25m37-39v24m38-28v24m36-19v24M692 395h100m-92-26h84m-82 6v43m78-43v43"/></g><path d="M691 389h102" stroke="#fac57f" stroke-width="6"/>'+glint(780,363,1.15))}
   ${add(1,'<path d="M613 390V301" stroke="#8d562a" stroke-width="8"/><g class="swing"><path fill="#ffc04b" d="M590 319v-36l23-21 23 21v36Z"/><path stroke="#93452c" stroke-width="9" d="M582 288l31-29 31 29" fill="none"/><circle cx="613" cy="294" r="9" fill="#462f21"/></g>')}
   ${add(3,'<g fill="none" stroke="#52bfe4" stroke-width="9"><path id="jets" d="M215 398q-3-108-42-22m42 22q6-108 42-22"/><use href="#jets" stroke="#e8ffff" stroke-dasharray="12 11" stroke-width="5" class="water"/></g><path fill="#567b90" d="M150 384h130q-2 30-54 32l21 22h-64l20-22q-46-2-53-32"/><ellipse cx="215" cy="383" rx="65" ry="9" fill="#96ebfe"/>' )}
   ${add(2,many(54,i=>`<g transform="translate(${i%2?12+i*43%312:688+i*67%302} ${453+i*31%48})"><g class="swing"><path stroke="#33683c" stroke-width="4" d="M0 0v-23"/><path fill="${['#fc866c','#ffcf43','#fdf6ed','#db9ce3'][i%4]}" d="M0-22q-20 1-7-10q6-15 13-2q16 13-6 12"/><circle cy="-29" r="3" fill="#673a29"/></g></g>`))}
-  ${add(7,birds)}
+  ${add(7,'<g transform="translate(-44 -28) scale(1.3)" stroke-linecap="round">'+birds+'</g>')}
   ${add(37,many(13,i=>{
    const [x,y]=[[464,377],[446,385],[432,395],[435,406],[449,415],[477,421],[503,427],[527,432],[546,440],[556,450],[556,462],[544,476],[525,491]][i];
-   return at(x,y,'<ellipse rx="10" ry="5" fill="'+['#5a8f82','#ab5934','#4f6c99','#925080'][i%4]+'" stroke="#fff5ce" stroke-width="2"/>')
+   return at(x,y,'<ellipse rx="11" ry="6.5" fill="'+['#5a8f82','#ab5934','#4f6c99','#925080'][i%4]+'" stroke="#fff5ce" stroke-width="2"/>')
   }))}
-  ${add(0,many(6,i=>`<g transform="translate(${[109,288,367,558,660,884][i]} ${[354,388,236,420,207,378][i]})"><g class="soar" style="animation-delay:-${i}s"><g class="wings" fill="${['#ffac34','#ac83ff','#ff8865'][i%3]}" stroke="#472841" stroke-width="2.6"><path d="M0 0C-27-40-31-2-14 0C-22 18-4 19 0 0C4 19 22 18 14 0C31-2 27-40 0 0Z"/><path d="M0 8V-6l-5-7M0-6l5-7" fill="none"/></g></g></g>`))}
+  ${add(0,many(6,i=>`<g transform="translate(${[109,288,367,558,660,884][i]} ${[354,388,236,420,207,378][i]}) scale(1.18)"><g class="soar" style="animation-delay:-${i}s"><g class="wings" fill="${['#ffac34','#ac83ff','#ff8865'][i%3]}" stroke="#472841" stroke-width="2.6"><path d="M0 0C-27-40-31-2-14 0C-22 18-4 19 0 0C4 19 22 18 14 0C31-2 27-40 0 0Z"/><path d="M0 8V-6l-5-7M0-6l5-7" fill="none"/></g></g></g>`))}
   ${country}
-  </svg>`
+  </g></svg>`
  }
  return {map,garden}
 })();
