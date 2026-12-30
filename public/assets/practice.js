@@ -41,7 +41,7 @@
      <b>${name}</b><small>${held?'✓ Installed':!access?'Sign in to buy':short>0?fmt(short)+' more gold needed':'Available'}</small>
      <button type="button" data-buy="${id}" aria-label="${held?'Sell':'Buy'} ${name} for ${price} gold" ${!access||!held&&short>0?'disabled':''}>${held?'Sell · +':'Buy · '}${price} gold</button></div>`
   };
-  $('store').innerHTML=`<summary>Garden store · ${gold} gold</summary>
+  $('store').innerHTML=`<summary>Store · ${gold} gold</summary>
    <p>Earn ${a.goldPerStop} gold per checkpoint. Marking a lesson complete credits its remaining checkpoints once. All ${a.groups.flat().length} checkpoints earn ${fmt(max)} gold, enough for all ${a.catalog.length} upgrades.</p>
    <div class="bp-row gold-totals"><span>Earned <b>${fmt(s.earned)}</b></span><span>Spent <b>${fmt(inv.spent)}</b></span><span>Available <b>${gold} gold</b></span></div>
    ${inv.bundle?'<p>Your original garden bundle is listed as individual items at their share of the bundle price.</p>':''}
