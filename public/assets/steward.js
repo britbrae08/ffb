@@ -7,8 +7,6 @@ const names=['Giving & End Time Readiness','Take Control of Your Money','Break F
 const ids=names.map((_,i)=>i?'step-'+i:'intro'),section=location.pathname.split('/')[2],idx=ids.indexOf(section);
 const home=!!$('#welcome-title'),journey=!!$('#journey-title');
 const levels=[[0,'New Beginning'],[100,'Faithful Learner'],[300,'Intentional Planner'],[600,'Wise Steward'],[1000,'Foundation Builder'],[1500,'Diligent Manager'],[2200,'Purposeful Giver'],[3000,'Legacy Builder'],[4000,'Stewardship Champion'],[5000,'Blueprint Master']];
-const tasks=['Reflect on one reason for giving.','Track your spending for seven days.','Organize your debts or review your debt-free plan.','Set an emergency savings goal.','Write down three long-term goals.','Review how your family is protected.','Make a plan for giving.','Create a 90-day action plan.'];
-const tips=['What would you like your stewardship to express?','A periodic expense comes up occasionally. Try listing one annual bill.','Use the same date for all the balances in your list.','Picture one unexpected expense you would like to be ready for.','Give your goal a name and a date.','A document checklist only needs locations. Keep account numbers and passwords out of your workbook.','Giving can include time and service. Choose a way to help this week.','What is one action you could finish in the next seven days?'];
 const verses=['2 Corinthians 9:7','Luke 14:28','Proverbs 22:7','Proverbs 21:20','Proverbs 16:3','1 Timothy 5:8','Acts 20:35','James 1:22'];
 
 
@@ -142,7 +140,7 @@ function saved(sec,complete,changed){
  if(changed){
 
    if(complete&&!before?.finished[idx])review(s);
-   else if(s.answers>before?.answers&&game.coach!==false)toast('+'+((s.answers-before.answers)*2)+' XP for saved answers'+(s.sheets>before.sheets?' · Worksheet finished!':''));
+   else if(s.answers>before?.answers)toast('+'+((s.answers-before.answers)*2)+' XP for saved answers'+(s.sheets>before.sheets?' · Worksheet finished!':''));
    write()
  }else if(String(old)!==String(game.counts[sec]))write();
  draw();previous=compute(context,game)
@@ -157,7 +155,6 @@ function mark(key){
  const n=Number(key.split('topic-')[1]);
  if(exercises[idx].includes(n-1))toast('Exercise complete · +15 bonus XP');
  else if(n%5===0||n===groups[idx].length)toast('Milestone reached · View your stewardship homestead');
- else if(game.coach!==false&&n===1)toast(tips[idx]);
 }
 function href(i){return '/blueprint/'+ids[i]+'/'}
 function resume(s){
@@ -179,7 +176,7 @@ function modal(title,body){
 function review(s){
  const list=all('.lesson-panel').filter(p=>s.topics[section+':'+p.id]>0);
  const xp=15*s.exerciseCount[idx]+Object.entries(s.topics).filter(([k])=>k.startsWith(section+':')).reduce((n,[,v])=>n+Math.max(v,0),0)+s.medals.filter(b=>b.s===section).reduce((v,b)=>v+b.xp,0)+2*s.counts[idx][0]+5*s.counts[idx][1];
- chime();const d=modal('✓ '+names[idx],`<div class="bp-win">✦ Lesson complete · ${xp} lesson XP · 50 bonus coins</div><p>${s.counts[idx][0]} answers saved · ${list.length} checkpoints · ${s.medals.filter(b=>b.s===section).length} awards</p><p>Read ${verses[idx]} as you reflect on this step.</p><ul>${list.map(p=>'<li>'+safe(p.querySelector('.topic-title').textContent)+'</li>').join('')}</ul><div class="bp-row"><a href="${idx<7?href(idx+1):'/journey/#certificate'}">${idx<7?'Continue to Step '+(idx+1):'View certificate'}</a><a href="/journey/#garden">Visit my homestead</a><button id="bp-check">Review my answers</button></div>`);
+ chime();const d=modal('✓ '+names[idx],`<div class="bp-win">✦ Lesson complete · ${xp} lesson XP · 50 bonus coins</div><p>${s.counts[idx][0]} answers saved · ${list.length} checkpoints · ${s.medals.filter(b=>b.s===section).length} awards</p><p>Read ${verses[idx]} as you reflect on this step.</p><ul>${list.map(p=>'<li>'+safe(p.querySelector('.topic-title').textContent)+'</li>').join('')}</ul><div class="bp-row"><a href="${idx<7?href(idx+1):'/journey/#certificate'}">${idx<7?'Continue to Step '+(idx+1):'View certificate'}</a><a href="/journey/#garden">My Stewardship Homestead</a><button id="bp-check">Review my answers</button></div>`);
  d.querySelector('#bp-check').onclick=()=>{d.close();const p=$('.lesson-panel.has-worksheet')||$('.lesson-panel');$('main>article').ffbSelectTopic(p.id);p.scrollIntoView({block:'start'})};
 }
 function draw(){
@@ -194,14 +191,8 @@ function draw(){
   $('#section-grid')?.closest('section')?.setAttribute('id','workbook')
  }
  if(idx>=0&&$('.ffb-journey')&&!$('#bp-map')){
-  const wrap=document.createElement('div');wrap.id='bp-map';wrap.className='bp';wrap.innerHTML=window.BlueprintArt.map(idx)+'<div id="bp-score"></div><div class="bp-row"><a href="/journey/#garden">My Stewardship Homestead</a><button id="bp-coach">Blueprint Coach</button></div>';
+  const wrap=document.createElement('div');wrap.id='bp-map';wrap.className='bp';wrap.innerHTML='<div id="bp-score"></div>';
   $('.ffb-journey-head').after(wrap);
-  $('#bp-coach').onclick=()=>{
-    const current=$('.lesson-panel.is-active');
-    const pending=[...(current?.querySelectorAll('[data-answer]')||[])].filter(f=>!context.filled(context.rows.get(f.dataset.answer))).length;
-    const message=account&&pending?'<p>'+pending+' unanswered in this topic. Skip any fields that do not apply.</p>':'';
-    modal('Blueprint Coach','<p>'+tips[idx]+'</p>'+message+'<p>'+tasks[idx]+'</p><p>Read '+verses[idx]+'.</p>');
-   };
   all('.ffb-map-stop').forEach((b,j)=>{
    const p=document.getElementById(b.getAttribute('aria-controls')),n=p.querySelectorAll('[data-answer]').length;
    const time=Math.max(1,Math.ceil(p.textContent.trim().split(/\s+/).length/185+n*.45));
@@ -210,7 +201,7 @@ function draw(){
   });
  }
  if($('#bp-score')){
-   $('#bp-score').innerHTML=ribbon;
+   $('#bp-score').innerHTML='<div class="bp-row"><a href="/journey/#garden">My Stewardship Homestead</a>'+(account?'<strong>'+who+'</strong>':'')+'<span>'+s.total.toLocaleString()+' XP · '+Math.max(0,s.coins)+' coins</span></div>';
    all('.ffb-map-stop').forEach((b,j)=>{
     const t=b.querySelector('.bp-time');if(!t)return;
     const milestone=(j+1)%5===0||j+1===groups[idx].length;
@@ -225,7 +216,7 @@ function change(fn){
  if(!account){toast('Sign in to save progress and earn rewards.');return false}
  fn(game);write();window.FFBRewards.render();return true
 }
-const api=window.FFBGame={receive,saved,full,mark,levels,total:0,change,inventory,trade,modal,toast,tips,tasks,names,verses,ids,groups,prices,safe,chime,
+const api=window.FFBGame={receive,saved,full,mark,levels,total:0,change,inventory,trade,modal,toast,names,verses,ids,groups,prices,safe,chime,
  get data(){return game},get user(){return account},get client(){return client},get stats(){return compute(context,game)}};
 const modeKey='ffb-display-mode';
 function setMode(mode){

@@ -32,14 +32,12 @@
 #bp-hub .bp-card:target{border-color:#ce901c}
 .bp-card article,.resource{padding:1rem 0;border-top:1px solid #d9e5eb;box-shadow:none;background:none;border-radius:0;margin:.6rem 0 0}
 #bp-land{width:100%;overflow:hidden;display:block;padding:0;border:0;border-radius:16px;margin:1rem 0}
-#bp-land svg,#bp-map svg{width:100%;height:auto;display:block}
-#bp-map svg{max-height:205px;background:#f1f6f8;object-fit:cover}
+#bp-land svg{width:100%;height:auto;display:block}
 #bp-map{border-bottom:1px solid #c8dbe6}
 #bp-map .bp-row{padding:.15rem 1rem}
-#bp-map .bp-row a,#bp-map button{font-size:14px}
+#bp-map .bp-row a{font-size:14px}
 #bp-map #bp-score{background:#003a5b;color:white}
 #bp-map #bp-score a{color:#ffe091}
-#bp-map button{min-height:40px;padding:6px 10px}
 .ffb-map-stop.reward-done .ffb-map-marker{background:#f8ca54!important;color:#003a5b!important;border-color:#b9800d!important}
 .ffb-map-stop[aria-current=step] .ffb-map-marker{position:relative;animation:bpPulse 2s ease infinite alternate}
 .ffb-map-stop[aria-current=step] .ffb-map-marker:before{content:'◆';position:absolute;right:-9px;top:-13px;font-size:17px;color:#fff;background:#003a5b;border:2px solid #f8c752;border-radius:50%;width:24px;line-height:24px}
@@ -89,12 +87,10 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 @media(prefers-reduced-motion:reduce){.bp *,.bp-win,.ffb-map-stop[aria-current=step] .ffb-map-marker{animation:none!important}}
 @media print{#bp-nav,.bp,#bp-tip{display:none!important}}
 
-#bp-map svg{height:clamp(115px,28vw,255px);max-height:none;overflow:hidden}
 #bp-map{overflow:hidden}
 .bp .bp-jump{margin:1.25rem 0}
 .bp .bp-row.resource button{text-align:left}
-@media(min-width:801px){#bp-map svg{height:clamp(210px,24vw,280px)}}
-@media(max-width:420px){#bp-map .bp-row{display:grid;grid-template-columns:1fr 1fr;text-align:center}#bp-map #bp-score .bp-row{display:flex;flex-direction:column;gap:0}#bp-map #bp-score a{min-height:32px}}
+@media(max-width:420px){#bp-map #bp-score .bp-row{display:flex;flex-direction:column;gap:0}#bp-map #bp-score a{min-height:32px}}
 @media(max-width:800px){body:has(.study-pop:not([hidden])) #bp-nav{display:none}}
 #garden #ffb-rewards{border:0;background:transparent;padding:0;margin:1rem 0;box-shadow:none}
 #garden .bp-purse{background:#003a5b;color:#ffe09b;padding:.55rem 1rem;border-radius:22px}
