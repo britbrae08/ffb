@@ -77,11 +77,30 @@ function compute(c,g){
  const exerciseCount=ids.map((id,i)=>exercises[i].filter(j=>c.topics[id+':topic-'+(j+1)]>0).length);
  const total=15*exerciseCount.reduce((v,n)=>v+n,0)+c.points+2*answers+5*sheets+(completed===8?1000:0);
  const level=levels.filter(([x])=>total>=x).length;
- const earned=Math.floor(total/5)+completed*50;
- const coins=earned-inventory(g).spent;
- return {exerciseCount,total,level,completed,finished,checks,counts,answers,sheets,earned,coins,next:levels[level]?.[0]-total,medals:c.medals,topics:c.topics,skin:c.skin};
+ // A completed lesson covers its checkpoints, including optional worksheets.
+ const credited=groups.map((group,i)=>finished[i]?group.length:group.filter((_,j)=>c.topics[ids[i]+':topic-'+(j+1)]>0).length);
+ const earned=credited.reduce((sum,n)=>sum+n,0)*goldPerStop;
+ const gold=earned-inventory(g).spent;
+ return {exerciseCount,total,level,completed,finished,checks,counts,answers,sheets,earned,gold,credited,next:levels[level]?.[0]-total,medals:c.medals,topics:c.topics,skin:c.skin};
 }
-const prices=[50,100,150,250,500,750,1000,125,200,400,75,120,160,220];
+const goldPerStop=30;
+// Numeric IDs are persisted. Index 6 is reserved for previously purchased bundles.
+const categories=['Background additions','Home additions','Church additions','Garden additions','Trees and foliage','Wildlife'];
+const products=[
+ ['Butterflies',50,5],['Birdhouse',100,5],['Flower garden',150,3],['Fountain',250,3],
+ ['Golden Oak',500,4],['Northern lights',750,0],null,['Birds',125,5],['Bridge and bench',200,3],
+ ['Waterfall',400,0],['Porch lanterns',75,1],['Garden beehive',120,5],['Church clock',160,2],['Windmill',220,1],
+ ['Raised beds',60,3],['Covered porch',180,1],['Stained glass',180,2],['Stone chimney',90,1],
+ ['Church bell',150,2],['Greenhouse',220,3],['White picket fence',120,1],['Rose arch',150,3],
+ ['Celebration lights',210,2],['Lakeside retreat',240,0],['Autumn countryside',90,0],
+ ['Winter mountain peaks',100,0],['Starlit evening',110,0],['Lighthouse',140,0],['Golden harvest',120,3],
+ ['Silver maple',85,4],['Autumn maple',100,4],['Evergreen',110,4],['Blossoming apple tree',90,4],
+ ['Cedar',120,4],['Golden fruit tree',100,4],['Mature oak canopy',210,4],['Golden fruit on the central oak',90,4],
+ ['Colorful stepping stones',60,3],['Vegetable harvest',75,3],['Coral oak leaves',45,4],['Amber oak leaves',45,4]
+];
+const prices=products.map(p=>p?.[1]||0);
+const catalog=products.flatMap((p,id)=>p?[{id,name:p[0],price:p[1],category:p[2]}]:[]);
+const catalogTotal=prices.reduce((sum,v)=>sum+v,0);
 // Bundle owners can return individual decorations for their share of the bundle.
 // Previously purchased singles retain their full value.
 function inventory(g){
@@ -97,25 +116,23 @@ function inventory(g){
   }
   cost[6]=rest.filter(i=>!excluded.includes(i)).reduce((n,i)=>n+cost[i],0)
  }
- const owns=i=>g.owned.includes(i)||bundle&&rest.includes(i)&&!excluded.includes(i);
- return {owns,cost,spent:g.owned.reduce((a,i)=>a+cost[i],0),rest,bundle,offer:sum>=1000}
+ const owns=i=>!!products[i]&&(singles.includes(i)||bundle&&rest.includes(i)&&!excluded.includes(i));
+ const spent=catalog.reduce((total,{id})=>total+(owns(id)?cost[id]:0),0);
+ return {owns,cost,spent,rest,bundle}
 }
 function trade(i){
- const {owns,cost,rest,bundle,offer}=inventory(game);
- if(!account||!Number.isInteger(i)||!prices[i]||(!owns(i)&&(api.stats.coins<cost[i]||i===6&&!offer)))return false;
+ const {owns,cost,rest,bundle}=inventory(game);
+ if(!account||!Number.isInteger(i)||!products[i]||(!owns(i)&&api.stats.gold<cost[i]))return false;
  return change(g=>{
+  if(bundle)g.bundleItems=rest;
   if(bundle&&rest.includes(i)){
-   g.excluded=owns(i)?[...(g.excluded||[]),i]:g.excluded.filter(x=>x!==i);
+   g.excluded=owns(i)?[...(g.excluded||[]),i]:(g.excluded||[]).filter(x=>x!==i);
    if(rest.every(x=>g.excluded.includes(x))){g.owned=g.owned.filter(x=>x!==6);delete g.excluded;delete g.bundleItems}
   }else{
-   if(i===6)delete g.excluded;
-   if(i===6){if(bundle)delete g.bundleItems;else g.bundleItems=rest}
-   else if(bundle)g.bundleItems=rest;
    g.owned=owns(i)?g.owned.filter(x=>x!==i):[...g.owned,i]
   }
  })
 }
-
 
 function receive(c){
  if((c.user?.id||null)!==account){
@@ -176,13 +193,13 @@ function modal(title,body){
 function review(s){
  const list=all('.lesson-panel').filter(p=>s.topics[section+':'+p.id]>0);
  const xp=15*s.exerciseCount[idx]+Object.entries(s.topics).filter(([k])=>k.startsWith(section+':')).reduce((n,[,v])=>n+Math.max(v,0),0)+s.medals.filter(b=>b.s===section).reduce((v,b)=>v+b.xp,0)+2*s.counts[idx][0]+5*s.counts[idx][1];
- chime();const d=modal('✓ '+names[idx],`<div class="bp-win">✦ Lesson complete · ${xp} lesson XP · 50 bonus coins</div><p>${s.counts[idx][0]} answers saved · ${list.length} checkpoints · ${s.medals.filter(b=>b.s===section).length} awards</p><p>Read ${verses[idx]} as you reflect on this step.</p><ul>${list.map(p=>'<li>'+safe(p.querySelector('.topic-title').textContent)+'</li>').join('')}</ul><div class="bp-row"><a href="${idx<7?href(idx+1):'/journey/#certificate'}">${idx<7?'Continue to Step '+(idx+1):'View certificate'}</a><a href="/journey/#garden">My Stewardship Homestead</a><button id="bp-check">Review my answers</button></div>`);
+ chime();const d=modal('✓ '+names[idx],`<div class="bp-win">✦ Lesson complete · ${xp} lesson XP · ${groups[idx].length*goldPerStop} gold for this lesson, including checkpoints</div><p>${s.counts[idx][0]} answers saved · ${list.length} checkpoints · ${s.medals.filter(b=>b.s===section).length} awards</p><p>Read ${verses[idx]} as you reflect on this step.</p><ul>${list.map(p=>'<li>'+safe(p.querySelector('.topic-title').textContent)+'</li>').join('')}</ul><div class="bp-row"><a href="${idx<7?href(idx+1):'/journey/#certificate'}">${idx<7?'Continue to Step '+(idx+1):'View certificate'}</a><a href="/journey/#garden">My Stewardship Homestead</a><button id="bp-check">Review my answers</button></div>`);
  d.querySelector('#bp-check').onclick=()=>{d.close();const p=$('.lesson-panel.has-worksheet')||$('.lesson-panel');$('main>article').ffbSelectTopic(p.id);p.scrollIntoView({block:'start'})};
 }
 function draw(){
  const s=compute(context,game);api.total=s.total;
  const who=account?'Level '+s.level+' · '+levels[s.level-1][1]:'Your stewardship homestead';
- const ribbon='<div class="bp-row"><strong>'+who+'</strong><a href="/journey/#garden">'+s.total.toLocaleString()+' XP · '+Math.max(0,s.coins)+' coins</a></div>';
+ const ribbon='<div class="bp-row"><strong>'+who+'</strong><a href="/journey/#garden">'+s.total.toLocaleString()+' XP · '+Math.max(0,s.gold).toLocaleString()+' gold</a></div>';
  if(home){
   let box=$('#bp-home');
   if(!box){box=document.createElement('section');box.className='bp';box.id='bp-home';$('main .hero').after(box)}
@@ -201,7 +218,7 @@ function draw(){
   });
  }
  if($('#bp-score')){
-   $('#bp-score').innerHTML='<div class="bp-row"><a href="/journey/#garden">My Stewardship Homestead</a>'+(account?'<strong>'+who+'</strong>':'')+'<span>'+s.total.toLocaleString()+' XP · '+Math.max(0,s.coins)+' coins</span></div>';
+   $('#bp-score').innerHTML='<div class="bp-row"><a href="/journey/#garden">My Stewardship Homestead</a>'+(account?'<strong>'+who+'</strong>':'')+'<span>'+s.total.toLocaleString()+' XP · '+Math.max(0,s.gold).toLocaleString()+' gold</span></div>';
    all('.ffb-map-stop').forEach((b,j)=>{
     const t=b.querySelector('.bp-time');if(!t)return;
     const milestone=(j+1)%5===0||j+1===groups[idx].length;
@@ -216,7 +233,7 @@ function change(fn){
  if(!account){toast('Sign in to save progress and earn rewards.');return false}
  fn(game);write();window.FFBRewards.render();return true
 }
-const api=window.FFBGame={receive,saved,full,mark,levels,total:0,change,inventory,trade,modal,toast,names,verses,ids,groups,prices,safe,chime,
+const api=window.FFBGame={receive,saved,full,mark,levels,total:0,change,inventory,trade,modal,toast,names,verses,ids,groups,prices,catalog,catalogTotal,categories,goldPerStop,safe,chime,
  get data(){return game},get user(){return account},get client(){return client},get stats(){return compute(context,game)}};
 const modeKey='ffb-display-mode';
 function setMode(mode){

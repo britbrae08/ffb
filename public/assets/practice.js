@@ -1,68 +1,60 @@
 (()=>{
- const products=['Butterflies','Birdhouse','Flower garden','Fountain','Golden Oak','Northern lights','Complete garden','Birds','Bridge and bench','Waterfall','Porch lanterns','Garden beehive','Church clock','Windmill'];
- const rewards=['Lakeside Retreat · Silver Maple','Autumn Countryside · Autumn Maple','Winter Wonderland · Evergreen','Spring Blossoms · Blossoming Apple Tree','Starlit Evening · Cedar','Lighthouse','Golden Harvest','Golden Fruit Tree'];
  const $=id=>document.getElementById(id);
- const builds=[[100,'Raised beds',1],[300,'Covered porch',0],[600,'Stained glass',2],[1000,'Stone chimney',0],[1500,'Church bell',2],[2200,'Greenhouse',1],[3000,'White picket fence',0],[4000,'Rose arch',1],[5000,'Celebration lights',2]];
- const places=['Country home','Kitchen garden','Country church'];
- const extras=[[10],[11,13],[12]];
- let last='';
+ const icons=['🦋','🏠','🌷','⛲','🌳','🌌','','🐦','🌉','💧','🏮','🐝','🕰️','🌬️','🌱','🏡','🪟','🧱','🔔','🌿','🏡','🌹','✨','🏞️','🍂','🏔️','🌠','🗼','🌾','🌳','🍁','🌲','🌸','🌲','🍏','🌳','🍎','🪨','🥕','🍁','🍂'];
+ const fmt=n=>n.toLocaleString('en-US');
+ let last='',sceneKey='';
  window.renderBlueprint=(s,a)=>{
   const g=a.data,inv=a.inventory(g),access=!!a.user;
-  const key=JSON.stringify([a.user,s.total,s.completed,s.skin,s.medals.map(b=>b.id),g.owned,g.excluded]);
+  const installed=a.catalog.filter(p=>inv.owns(p.id));
+  const scene=installed.map(p=>p.id).join(',');
+  const key=JSON.stringify([a.user,s.total,s.earned,scene,inv.cost]);
   if(last===key)return;
   last=key;
   if(!$('garden')){
    const legacy=$('ffb-rewards'),hub=document.createElement('div');
    hub.className='bp';hub.id='bp-hub';$('journey-workbook-progress').before(hub);
-   hub.innerHTML='<section id="garden" aria-labelledby="journey-title"><div id="vista"></div><details class="ffb-achievement-collection" id="store"></details><div id="challenge-slot"></div></section>';
+   hub.innerHTML='<section id="garden" aria-labelledby="journey-title"><div id="vista"></div><div id="bp-land" tabindex="-1"></div><p>Only purchases and sales change your Homestead. Spend gold below or sell an item for its full price.</p><details class="ffb-achievement-collection" id="store" open></details><div id="challenge-slot"></div></section>';
    $('store').before(legacy);
    const jump=()=>{
-    const id=location.hash.slice(1),item=/^item-\d+$/.test(id);
-    if(id==='store'||item)$('store').open=true;
-    if(item||['garden','store','certificate','ffb-rewards'].includes(id))$(id)?.scrollIntoView()
+    const id=location.hash.slice(1),shop=/^(item|aisle)-\d+$/.test(id);
+    if(id==='store'||shop)$('store').open=true;
+    if(shop||['garden','store','certificate','ffb-rewards'].includes(id))$(id)?.scrollIntoView()
    };
-   hub.onclick=e=>{if(e.target.closest('a[href^="#item-"]'))$('store').open=true};
    addEventListener('hashchange',jump);
    requestAnimationFrame(jump);
   }
-  const coins=s.coins.toLocaleString(),next=builds.find(([goal])=>goal>s.total);
-  const progress=next?next[0]-(builds[builds.indexOf(next)-1]?.[0]||0):1;
-  const openPlace=$('vista')?.querySelector('[data-lot][aria-pressed=true]')?.dataset.lot||String(next?.[2]??0);
-  $('vista').innerHTML=`
-  <div class="bp-row"><div><small>LEVEL ${s.level} · ${a.levels[s.level-1][1]}</small></div>
-  <strong class="bp-purse">${s.total.toLocaleString()} XP · ${coins} coins</strong></div>
-  <div class="bp-row build-next"><span>${next?'Next build · <b>'+next[1]+'</b>':'All XP upgrades built'}</span><strong>${next?(next[0]-s.total).toLocaleString()+' XP to go':'✓'}</strong></div>
-  <progress aria-label="Progress to next build" max="${progress}" value="${next?progress-next[0]+s.total:1}"></progress>
-  <div id="bp-land">${BlueprintArt.garden(s,g)}</div>
-  <div class="bp-row"><strong>Mountain Sunrise · ${s.medals.length} achievement${s.medals.length===1?'':'s'}</strong></div>
-  <div class="bp-lots" role="group" aria-label="Explore your buildings">${places.map((place,i)=>`<button data-lot="${i}" aria-pressed="${i===+openPlace}">${place}</button>`).join('')}</div>
-  <div id="build-plan" aria-live="polite"></div>
-  <p>Earn XP to build upgrades. Achievements grow the Classic Oak, fill your vegetable beds and add colored stones to the path.</p>
-  <details class="bp-unlocks"><summary>${s.completed===8?'All scenery earned':'Next at '+(s.completed+1)+' of 8 · '+rewards[s.completed]}</summary>
-  <ol>${rewards.map((r,i)=>'<li>'+(i<s.completed?'✓ ':'')+r+'</li>').join('')}</ol></details>`;
-  function showLot(i){
-   $('vista').querySelectorAll('[data-lot]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.lot===i)));
-   $('build-plan').innerHTML=builds.filter(row=>row[2]===i).map(([xp,title])=>`<div><b>${s.total>=xp?'✓ ':''}${title}</b><small>${s.total>=xp?'Built':xp.toLocaleString()+' XP'}</small></div>`).join('')+
-    extras[i].map(id=>`<div><b>${products[id]}</b>${inv.owns(id)?'<small>✓ Installed</small>':'<a href="#item-'+id+'">'+inv.cost[id]+' coins ↓</a>'}</div>`).join('');
+  const gold=fmt(Math.max(0,s.gold)),max=a.groups.flat().length*a.goldPerStop;
+  $('vista').innerHTML=`<div class="bp-row"><div><small>LEVEL ${s.level} · ${a.levels[s.level-1][1]}</small><strong>${installed.length} of ${a.catalog.length} upgrades installed</strong></div>
+   <strong class="bp-purse" aria-live="polite">${fmt(s.total)} XP · ${gold} gold</strong></div>`;
+  if(sceneKey!==scene||!$('bp-land').firstElementChild){
+   $('bp-land').innerHTML=BlueprintArt.garden(s,g);
+   sceneKey=scene
   }
-  $('vista').querySelectorAll('[data-lot]').forEach(b=>b.onclick=()=>showLot(+b.dataset.lot));
-  showLot(+openPlace);
-  $('store').innerHTML=`<summary>Garden store · ${coins} coins</summary>
-  <p>Earn one coin per 5 XP and 50 more per completed section. Decorations appear together. Sell any item back for the coins shown.</p>
-  ${s.coins<0?'<p>Earlier purchases are still in your homestead. Earn '+(-s.coins)+' coins or sell decorations to cover the difference.</p>':''}
-  <div class="bp-shop">${[0,1,2,3,4,5,7,8,9,6,10,11,12,13].map(i=>{
-   const held=inv.owns(i),price=inv.cost[i];
-   if(i===6&&!held&&!inv.offer)return '';
-   return `<div id="item-${i}" class="${held?'planted':''}"><b>${products[i]}</b>
-    ${i===6?'<small>'+(held?'Sell together or individually at the bundle rates shown.':'Remaining original garden decorations. Home, church, beehive and windmill sold separately.')+'</small>':''}
-    <button data-buy="${i}" aria-label="${held?'Sell':'Buy'} ${products[i]} for ${price} coins" ${!access||!held&&s.coins<price?'disabled':''}>${held?'Sell · +':'Buy · '}${price} coins</button></div>`
-  }).join('')}</div>`;
+  const groups=a.categories.map((name,i)=>{
+   const items=a.catalog.filter(p=>p.category===i).sort((l,r)=>inv.cost[l.id]-inv.cost[r.id]||l.id-r.id);
+   return {name,items,count:items.filter(p=>inv.owns(p.id)).length}
+  });
+  const card=({id,name})=>{
+    const held=inv.owns(id),price=inv.cost[id],short=price-s.gold;
+    return `<div id="item-${id}" class="${held?'planted':''}">
+     <span aria-hidden="true" class="gold-icon">${icons[id]}</span>
+     <b>${name}</b><small>${held?'✓ Installed':!access?'Sign in to buy':short>0?fmt(short)+' more gold needed':'Available'}</small>
+     <button type="button" data-buy="${id}" aria-label="${held?'Sell':'Buy'} ${name} for ${price} gold" ${!access||!held&&short>0?'disabled':''}>${held?'Sell · +':'Buy · '}${price} gold</button></div>`
+  };
+  $('store').innerHTML=`<summary>Garden store · ${gold} gold</summary>
+   <p>Earn ${a.goldPerStop} gold per checkpoint. Marking a lesson complete credits its remaining checkpoints once. All ${a.groups.flat().length} checkpoints earn ${fmt(max)} gold, enough for all ${a.catalog.length} upgrades.</p>
+   <div class="bp-row gold-totals"><span>Earned <b>${fmt(s.earned)}</b></span><span>Spent <b>${fmt(inv.spent)}</b></span><span>Available <b>${gold} gold</b></span></div>
+   ${inv.bundle?'<p>Your original garden bundle is listed as individual items at their share of the bundle price.</p>':''}
+   ${s.gold<0?'<p>Your purchases stay in place. Earn '+fmt(-s.gold)+' gold or sell items to cover the difference before buying more.</p>':''}
+   <nav class="gold-jumps" aria-label="Store categories">${groups.map(({name},i)=>`<a href="#aisle-${i}">${name.replace(' additions','')}</a>`).join('')}</nav>
+   ${groups.map(({name,items,count},i)=>`<section id="aisle-${i}" class="gold-aisle"><div class="bp-row"><h3>${name}</h3><small>${count} of ${items.length} installed</small></div><div class="bp-shop">${items.map(card).join('')}</div></section>`).join('')}`;
   $('store').querySelectorAll('button').forEach(b=>b.onclick=()=>{
-   const i=Number(b.dataset.buy),sold=inv.owns(i);
-   if(!a.trade(i))return;
+   const id=Number(b.dataset.buy),sold=inv.owns(id);
+   if(!b.isConnected||a.inventory(a.data).owns(id)!==sold||!a.trade(id))return;
    if(!sold)a.chime();
-   a.toast(products[i]+(sold?' sold · +'+inv.cost[i]+' coins':' added to your homestead'));
-   $('garden').scrollIntoView({block:'start'});$('bp-land').tabIndex=-1;$('bp-land').focus({preventScroll:true})
+   const name=a.catalog.find(p=>p.id===id).name;
+   a.toast(name+(sold?' sold · +':' purchased · −')+inv.cost[id]+' gold');
+   $('garden').scrollIntoView({block:'start'});$('bp-land').focus({preventScroll:true})
   });
  }
 })();
