@@ -37,25 +37,63 @@ window.BlueprintArt=(()=>{
  return base(names[i],0,[0,7,3,1,4,2,4,0][i],objects[i],true).replace('<svg ', '<svg preserveAspectRatio="none" ')
  }
  function garden(s,g){
- const has=n=>g.owned.includes(n)||g.owned.includes(6),n=s.completed,fruit=s.finished[6],style=([0,1,2,3,4,5,99,8][g.trees]<=n||g.trees===6&&has(4))?g.trees:0;
- const c=s.medals.find(x=>x.id===s.skin)?.color||['#528150','#779987','#bc622e','#285b44','#809b55','#366753','#d8a332','#af842c'][style];
- const sc=([0,1,2,3,4,5,99,7][g.scene]<=n||g.scene===6&&has(5))?g.scene:0;
- const scale=.25+Math.min(n,7)*.13;
- let art=s.finished[1]?'<path fill="none" stroke="#ac8551" stroke-width="6" d="M451 351l-61 25l-47 4M423 361l-17 35M450 351l48 19l28 21M484 367l72 2"/>':'';
- if(s.finished[5])art+=house(730,333,1.6);
- if(s.finished[3])art+=pine(82,341,1.3)+pine(165,335,.87);
- if(s.finished[2])art+='<path d="M445 352l8-96 12 96Z" fill="#603a26"/>';
- if(s.finished[4])art+=orchard(238,334,.49,'#729c53','#ffccc6');
- if(has(9))art+='<path d="M0 184h40l25 122H0Z" fill="#9dd7e5"/><path class="water" d="M20 191L32 295" stroke="#fff" stroke-dasharray="16 7" stroke-width="5"/>';
- if(has(8))art+='<path d="M41 312Q138 233 235 312M670 344h125m-109-12h98m-90 12v23m79-23v23" stroke="#b47344" fill="none" stroke-width="11"/>';
- art+=n?(style===3||style===5?pine(450,355,scale*(style===3?2:2.35),c):orchard(450,355,scale,c,style===4?'#ffddea':fruit||style===7?'#ffcc48':'',style)):'<ellipse cx="450" cy="350" rx="21" ry="11" fill="#deb76f"/>';
- if(has(0)||n===8)art+=many(4,i=>'<g class="flutter" fill="#ffd359"><path transform="translate('+(181+i*120)+' '+(169+i%3*33)+')" d="M0 0Q-28-31-12 2T0 0Q25-28 14 1T0 0"/></g>');
- if(has(1))art+='<path d="M619 363V239" stroke="#8d562a" stroke-width="8"/><path fill="#ffc04b" d="M589 270v-45l30-24 30 24v45Z"/><circle cx="619" cy="240" r="11" fill="#462f21"/>';
- if(has(2)||n===8)art+=many(55,i=>'<circle cx="'+(i*181%900)+'" cy="'+(370+i*13%46)+'" r="6" fill="'+['#fda287','#ffdd77','#fff'][i%3]+'"/>');
- if(has(3))art+='<path d="M225 366q0-150-50-51m50 51q0-150 50-51" stroke="#93e6fc" stroke-width="7" fill="none"/><path fill="#b7d2e0" d="M152 350h145l-22 32H171Z"/>';
- if(fruit||has(7))art+=birds;
- art+=g.missions.map(i=>'<g transform="translate('+(46+i*97)+' 378)"><path d="M0 0V-24" stroke="#c8e7af" stroke-width="4"/><circle cy="-24" r="10" fill="#ffcb56"/><circle cy="-24" r="4" fill="#b65521"/></g>').join('');
- return base('Stewardship garden, '+n+' of 8 sections complete',n,sc,art,false)
+  const n=s.completed,has=window.FFBGame.inventory(g).owns;
+  const add=(i,art)=>has(i)?`<g data-purchase="${i}">${art}</g>`:'';
+  const earn=(i,name,art)=>n>=i?`<g data-feature="${name}">${art}</g>`:'';
+  const wood=(name,art)=>'<g data-tree="'+name+'">'+art+'</g>';
+  const oak=s.medals.find(b=>b.id===s.skin)?.color||'#407b47';
+  const scale=.53+n*.049+s.medals.length*.017;
+  const glint=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path class="glow" fill="#fff6bd" d="M0-16L4-4L14 0L4 4L0 16L-4 4L-14 0L-4-4Z"/></g>`;
+  const trees=many(n,i=>['Silver Maple','Autumn Maple','Evergreen','Blossoming Apple Tree','Cedar','Lighthouse','Golden Harvest','Golden Fruit Tree'][i]+' · ');
+  return `<svg viewBox="0 0 1000 500" role="img" aria-label="Mountain Sunrise with a growing Classic Oak. ${n?'Lakeside Retreat · ':''}${trees}${['Butterflies','Birdhouse','Flowers','Fountain','Golden Oak','Northern lights','','Birds','Bridge and bench','Waterfall'].filter((v,i)=>v&&has(i)).join(', ')}" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+  <linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#528faf"/><stop offset=".48" stop-color="#f8be98"/><stop offset="1" stop-color="#fff4bc"/></linearGradient>
+  <radialGradient id="halo"><stop stop-color="#fff4a6"/><stop offset="1" stop-color="#ffdf97" stop-opacity="0"/></radialGradient>
+  <linearGradient id="dusk"><stop stop-color="#224977" stop-opacity="0"/><stop offset="1" stop-color="#152c59"/></linearGradient>
+  <linearGradient id="lawn" x2=".12" y2="1"><stop stop-color="#c4d477"/><stop offset=".7" stop-color="#73a65f"/><stop offset="1" stop-color="#387c58"/></linearGradient>
+  <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#ffeac0"/><stop offset=".4" stop-color="#8ec8c6"/><stop offset="1" stop-color="#398ea5"/></linearGradient>
+  <linearGradient id="ribbon"><stop stop-color="#51ffd6"/><stop offset=".5" stop-color="#b1fcab"/><stop offset="1" stop-color="#bc9dff"/></linearGradient>
+  </defs>
+  <path fill="url(#dawn)" d="M0 0H1000V310H0Z"/>
+  <circle cx="295" cy="132" r="193" fill="url(#halo)"/><circle cx="295" cy="132" r="53" fill="#fff8ca"/>
+  <g fill="#fff4de" opacity=".53" class="bp-cloud"><path d="M-80 91Q55 86 71 65T130 63Q165 84 231 88ZM410 113Q490 98 515 84T571 87Q620 96 659 106Z"/></g>
+  ${earn(5,'Starlit Evening','<path fill="url(#dusk)" d="M550 0H1000V225H550Z"/>'+many(22,i=>glint(690+i*73%301,12+i*29%103,.24+i%3*.12)))}
+  ${add(5,'<g class="aurora"><path d="M395 0H1000V160Q790 6 640 71T395 0Z" fill="url(#dusk)"/>'+many(14,i=>`<path d="M398 ${-45+i*4}Q542 122 700 ${51+i*2}T1020 ${72+i*5}" stroke="url(#ribbon)" stroke-width="7" opacity="${.045+i*.018}" fill="none"/>`)+'</g>')}
+  <path fill="#9399a3" d="M0 147L154 103L251 172L425 75L543 176L637 123L911 201L1000 130V295H0Z"/>
+  <path fill="#5d8093" d="M0 160L96 93L226 202L369 140L475 207L562 150L609 157L745 80L902 187L1000 115V308H0Z"/>
+  <path fill="#395f78" d="M96 93L226 202L180 190L126 163ZM745 80L902 187L784 162L717 191L761 143Z"/>
+  ${earn(3,'Winter Wonderland','<path fill="#fff5e4" d="M43 130L96 93L149 138L102 119L90 135L77 117ZM347 118L425 75L489 130L425 103L392 125L399 104ZM650 134L745 80L830 138L753 109L726 139L727 109Z"/>')}
+  <path fill="#367776" d="M0 175Q145 168 286 221T623 216Q765 154 1000 202V336H0Z"/>
+  ${many(55,i=>pine(i*19,239+Math.sin(i*.38)*11,.13+(i*13%23)/100,'#2b6560'))}
+  <path fill="#aac368" d="M0 229Q260 216 490 248T1000 216V500H0Z"/>
+  ${earn(2,'Autumn Countryside','<path fill="#dfa456" d="M490 262Q752 190 1000 238V315H490Z"/>'+many(10,i=>`<path d="M${551+i*50} 262l90-34" stroke="#ffda7f" stroke-width="6"/>`))}
+  ${earn(1,'Lakeside Retreat','<path fill="url(#lake)" d="M0 236Q206 248 340 237T653 247L540 316L0 363Z"/>'+many(29,i=>`<path d="M${i*67%430} ${249+i*11%66}h${14+i%6*7}" stroke="#fffce4" opacity=".66" stroke-width="3" class="ripples"/>`)+house(315,245,.63)+pine(269,246,.42)+pine(355,244,.32))}
+  ${earn(6,'Lighthouse','<path d="M168 243l7-61h18l8 61" fill="#fff5df"/><path d="M170 221h27l-2-16h-23M166 178l18-16 18 16v9h-36Z" fill="#a9482b"/>'+glint(184,184,.85))}
+  ${add(9,'<path fill="#50687a" d="M0 157L84 163L121 219L125 271H0Z"/><path fill="#7cd5e1" d="M18 164H79L117 277H0Z"/><ellipse cx="57" cy="276" rx="83" ry="11" fill="#ccf6ef"/>'+many(6,i=>`<path class="water" stroke="#fff" stroke-width="5" stroke-dasharray="14 9" d="M${24+i*9} 165l${i*8-15} 106"/>`))}
+  <path fill="url(#lawn)" d="M0 314Q172 356 340 300Q538 239 729 279T1000 247V500H0Z"/>
+  <path fill="#ffe0a2" opacity=".84" d="M525 360Q321 397 486 434Q552 454 403 500H613Q660 455 526 426Q366 396 525 360"/>
+  ${many(126,i=>`<path d="M${i*137%1000} ${344+i*47%155}l-6-9 8 6 5-11-2 14Z" fill="${i%2?'#d3df78':'#2d7045'}" opacity=".43"/>`)}
+  ${earn(7,'Golden Harvest',many(27,i=>`<g transform="translate(${832+i*6} ${463+i*17%29}) rotate(${i%9*4-16})"><path stroke="#f4bd42" stroke-width="3" d="M0 0v-54"/><ellipse cy="-55" rx="5" ry="16" fill="#ffda64"/></g>`))}
+  ${earn(1,'Silver Maple',wood('Silver Maple',orchard(57,357,.44,'#9ec0a0','',1)))}
+  ${earn(2,'Autumn Maple',wood('Autumn Maple',orchard(944,329,.59,'#cd602e','',1)))}
+  ${earn(3,'Evergreen',wood('Evergreen',pine(840,314,1.28)))}
+  ${earn(4,'Spring Blossoms',wood('Blossoming Apple Tree',orchard(332,359,.42,'#d88689','#fff4df')))}
+  ${earn(5,'Cedar',wood('Cedar',pine(765,323,.91,'#386251')))}
+  ${earn(8,'Golden Fruit Tree',wood('Golden Fruit Tree',orchard(696,352,.45,'#56803f','#ffdf41')))}
+  <ellipse cx="500" cy="367" rx="${96*scale}" ry="14" fill="#275840" opacity=".34"/>
+  ${wood('Classic Oak',orchard(500,368,scale,oak,n===8?'#ffd456':''))}
+  ${add(4,wood('Golden Oak',orchard(891,394,.47,'#df9e28','#fff294')+glint(858,286,.8)+glint(920,331,.6)))}
+  ${add(8,'<g fill="none" stroke="#804b2e" stroke-width="9"><path d="M83 334Q177 266 265 322M84 310Q177 243 265 298M109 295v25m37-39v24m38-28v24m36-19v24M707 395h110m-98-26h88m-87 6v43m84-43v43"/></g><path d="M706 389h112" stroke="#fac57f" stroke-width="6"/>'+glint(805,363,.83))}
+  ${add(1,'<path d="M613 390V301" stroke="#8d562a" stroke-width="8"/><g class="swing"><path fill="#ffc04b" d="M590 319v-36l23-21 23 21v36Z"/><path stroke="#93452c" stroke-width="9" d="M582 288l31-29 31 29" fill="none"/><circle cx="613" cy="294" r="9" fill="#462f21"/></g>')}
+  ${add(3,'<g fill="none" stroke="#52bfe4" stroke-width="9"><path id="jets" d="M215 398q-3-108-42-22m42 22q6-108 42-22"/><use href="#jets" stroke="#e8ffff" stroke-dasharray="12 11" stroke-width="5" class="water"/></g><path fill="#567b90" d="M150 384h130q-2 30-54 32l21 22h-64l20-22q-46-2-53-32"/><ellipse cx="215" cy="383" rx="65" ry="9" fill="#96ebfe"/>' )}
+  ${add(2,many(54,i=>`<g transform="translate(${i%2?12+i*71%355:621+i*37%360} ${453+i*31%48})"><g class="swing"><path stroke="#33683c" stroke-width="4" d="M0 0v-23"/><path fill="${['#fc866c','#ffcf43','#fdf6ed','#db9ce3'][i%4]}" d="M0-22q-20 1-7-10q6-15 13-2q16 13-6 12"/><circle cy="-29" r="3" fill="#673a29"/></g></g>`))}
+  ${add(7,birds)}
+  ${s.medals.filter(b=>!b.id.startsWith('lesson-')).map((b,i)=>{
+   const [x,y]=[[464,377],[446,385],[432,395],[435,406],[449,415],[477,421],[503,427],[527,432],[546,440],[556,450],[556,462],[544,476],[525,491]][i];
+   return `<g data-medal="${b.id}" transform="translate(${x} ${y})"><ellipse rx="10" ry="5" fill="${b.color}" stroke="#fff5ce" stroke-width="2"/></g>`
+  }).join('')}
+  ${add(0,many(6,i=>`<g transform="translate(${[109,288,367,558,660,830][i]} ${[354,388,236,420,207,378][i]})"><g class="soar" style="animation-delay:-${i}s"><g class="wings" fill="${['#ffac34','#ac83ff','#ff8865'][i%3]}" stroke="#472841" stroke-width="2.6"><path d="M0 0C-27-40-31-2-14 0C-22 18-4 19 0 0C4 19 22 18 14 0C31-2 27-40 0 0Z"/><path d="M0 8V-6l-5-7M0-6l5-7" fill="none"/></g></g></g>`))}
+  </svg>`
  }
  return {map,garden}
 })();
