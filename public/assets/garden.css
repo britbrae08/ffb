@@ -178,3 +178,13 @@ path.turn{transform-origin:0 0}
  html[data-ffb-mode=dark] #garden #build-plan{background:var(--raised)}
  html[data-ffb-mode=dark] #garden .bp-unlocks{background:var(--raised)!important}
 }
+@media screen {
+ html[data-ffb-mode=dark] :is(.hero p,.section-card small,.privacy,.topic-content p,.topic-content li,.topic-content span[style*="color:"],.lesson-panel span[style*="color:"]){color:var(--type)!important}
+ html[data-ffb-mode=dark] .lesson-panel [style*="background:#"]{background:var(--raised)!important}
+ html[data-ffb-mode=dark] .lesson-panel [style*="background:#17365d"]{background:#17365d!important}
+ html[data-ffb-mode=dark] .lesson-panel span:is([style*="color:#4f81bd"],[style*="color:#1155cc"]){color:#a4d6ff!important}
+ html[data-ffb-mode=dark] .lesson-panel span:is([style*="color:#eeb223"],[style*="color:#b38a4a"]){color:var(--accent)!important}
+ html[data-ffb-mode=dark] .lesson-panel :is(mark,mark *,span[style] mark,.study-highlight,.study-highlight *){color:#08293c!important}
+ html[data-ffb-mode=dark] .ffb-map-stop:not([aria-current=step]):not(.reward-done) .ffb-map-marker{background:#dcecf4;color:#07334e}
+ html[data-ffb-mode=dark] .ffb-map-stop.reward-done .ffb-map-marker{color:#003a5b!important}
+}
