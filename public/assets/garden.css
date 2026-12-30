@@ -72,7 +72,7 @@
 @keyframes bpPulse{to{box-shadow:0 0 0 5px #ecb426,0 0 0 12px #eeb22350}}
 @media(max-width:800px){
 body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-#bp-nav{display:grid;position:fixed;z-index:85;bottom:0;left:0;right:0;grid-template-columns:repeat(4,minmax(0,1fr));padding:5px 2px calc(5px + env(safe-area-inset-bottom));background:#003a5b;box-shadow:0 -3px 12px #0425371a}
+#bp-nav{display:grid;position:fixed;z-index:85;bottom:0;left:0;right:0;grid-template-columns:repeat(3,minmax(0,1fr));padding:5px 2px calc(5px + env(safe-area-inset-bottom));background:#003a5b;box-shadow:0 -3px 12px #0425371a}
 #bp-nav a{color:white;text-decoration:none;font-size:clamp(10px,2.65vw,13px);text-align:center;flex-direction:column;line-height:1.2}
 #bp-nav span{color:#ffd05c;font-size:21px}
 .ffb-reward-toast{bottom:calc(80px + env(safe-area-inset-bottom))}
@@ -102,8 +102,6 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 #garden .bp-shop .planted{background:#e3f3e5;border:1px solid #89b89a}
 #garden .planted button{background:white;color:#205737}
 #garden .bp-shop button:enabled:not(.planted button){background:#ffd464;border-color:#eeb223}
-#garden #store{border-top:1px solid #dae6ed;padding-top:1rem}
-#garden #store h3{margin:.4rem 0}
 #garden .bp-unlocks{background:#eff6fa;padding:0 1rem;border-radius:12px}
 #garden .bp-unlocks ol{padding:0 0 1rem 1.4rem}
 #bp-home .bp-row:last-child a:last-child{grid-column:1/-1}
@@ -155,22 +153,14 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 #build-plan>div{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start}
 #garden #build-plan a{min-height:32px}
 #garden .bp-shop>div:target{outline:3px solid #eeb223}
-#bp-modal.bp-panorama{width:min(97vw,1440px);max-width:97vw;padding:12px;max-height:96dvh;overflow:auto}
-#bp-modal.bp-panorama h2{display:none}
-#bp-modal.bp-panorama form{float:right}
-#large-view{clear:both;max-height:calc(95dvh - 90px);overflow:auto;border-radius:14px;margin-top:.5rem;overscroll-behavior:contain}
-#large-view svg{display:block;width:100%;max-height:calc(95dvh - 90px)}
-#large-view.zoomed svg{width:max(185%,900px);height:auto;max-width:none;max-height:none}
 .turn{animation:countryTurn 16s linear infinite}
 path.turn{transform-origin:0 0}
 .homesteadSmoke{animation:smokeRise 6s ease-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes countryTurn{to{transform:rotate(360deg)}}
 @keyframes smokeRise{0%{opacity:0}20%{opacity:.62}100%{transform:translate(-48px,-84px) scale(2);opacity:0}}
 @media(max-width:580px){
- #garden{padding:12px}
  #garden #build-plan{grid-template-columns:1fr 1fr;font-size:14px}
  #garden .bp-row{font-size:14px}
- #bp-land{width:calc(100% + 24px);margin:12px -12px 6px;border-radius:0}
 }
 @media screen{
  html[data-ffb-mode=dark] :is(#garden summary,.ffb-journey-head strong,.ffb-journey-head small,.lesson-panel summary *,#bp-modal h2,.ffb-map-caption strong,.ffb-map-caption small){color:var(--type)!important}
@@ -188,3 +178,11 @@ path.turn{transform-origin:0 0}
  html[data-ffb-mode=dark] .ffb-map-stop:not([aria-current=step]):not(.reward-done) .ffb-map-marker{background:#dcecf4;color:#07334e}
  html[data-ffb-mode=dark] .ffb-map-stop.reward-done .ffb-map-marker{color:#003a5b!important}
 }
+
+#bp-hub,#bp-hub #garden,#bp-hub #garden #ffb-rewards{background:transparent!important;box-shadow:none;border:0;padding:0}
+#garden .ffb-achievement-collection{background:white;padding:0 16px}
+#garden .ffb-achievement-collection[open]{padding-bottom:16px}
+#garden .ffb-achievement-collection summary{padding:14px 0}
+#garden #store summary{font-weight:800}
+#garden .bp-unlocks,#garden #build-plan{background:#e2edf3}
+#garden .bp-purse{margin-left:auto}

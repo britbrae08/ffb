@@ -156,7 +156,7 @@ function mark(key){
  draw();
  const n=Number(key.split('topic-')[1]);
  if(exercises[idx].includes(n-1))toast('Exercise complete · +15 bonus XP');
- else if(n%5===0||n===groups[idx].length)toast('Milestone reached · View your stewardship garden');
+ else if(n%5===0||n===groups[idx].length)toast('Milestone reached · View your stewardship homestead');
  else if(game.coach!==false&&n===1)toast(tips[idx]);
 }
 function href(i){return '/blueprint/'+ids[i]+'/'}
@@ -179,22 +179,22 @@ function modal(title,body){
 function review(s){
  const list=all('.lesson-panel').filter(p=>s.topics[section+':'+p.id]>0);
  const xp=15*s.exerciseCount[idx]+Object.entries(s.topics).filter(([k])=>k.startsWith(section+':')).reduce((n,[,v])=>n+Math.max(v,0),0)+s.medals.filter(b=>b.s===section).reduce((v,b)=>v+b.xp,0)+2*s.counts[idx][0]+5*s.counts[idx][1];
- chime();const d=modal('✓ '+names[idx],`<div class="bp-win">✦ Lesson complete · ${xp} lesson XP · 50 bonus coins</div><p>${s.counts[idx][0]} answers saved · ${list.length} checkpoints · ${s.medals.filter(b=>b.s===section).length} awards</p><p>Read ${verses[idx]} as you reflect on this step.</p><ul>${list.map(p=>'<li>'+safe(p.querySelector('.topic-title').textContent)+'</li>').join('')}</ul><div class="bp-row"><a href="${idx<7?href(idx+1):'/journey/#certificate'}">${idx<7?'Continue to Step '+(idx+1):'View certificate'}</a><a href="/journey/#garden">Visit my garden</a><button id="bp-check">Review my answers</button></div>`);
+ chime();const d=modal('✓ '+names[idx],`<div class="bp-win">✦ Lesson complete · ${xp} lesson XP · 50 bonus coins</div><p>${s.counts[idx][0]} answers saved · ${list.length} checkpoints · ${s.medals.filter(b=>b.s===section).length} awards</p><p>Read ${verses[idx]} as you reflect on this step.</p><ul>${list.map(p=>'<li>'+safe(p.querySelector('.topic-title').textContent)+'</li>').join('')}</ul><div class="bp-row"><a href="${idx<7?href(idx+1):'/journey/#certificate'}">${idx<7?'Continue to Step '+(idx+1):'View certificate'}</a><a href="/journey/#garden">Visit my homestead</a><button id="bp-check">Review my answers</button></div>`);
  d.querySelector('#bp-check').onclick=()=>{d.close();const p=$('.lesson-panel.has-worksheet')||$('.lesson-panel');$('main>article').ffbSelectTopic(p.id);p.scrollIntoView({block:'start'})};
 }
 function draw(){
  const s=compute(context,game);api.total=s.total;
- const who=account?'Level '+s.level+' · '+levels[s.level-1][1]:'Your stewardship journey';
+ const who=account?'Level '+s.level+' · '+levels[s.level-1][1]:'Your stewardship homestead';
  const ribbon='<div class="bp-row"><strong>'+who+'</strong><a href="/journey/#garden">'+s.total.toLocaleString()+' XP · '+Math.max(0,s.coins)+' coins</a></div>';
  if(home){
   let box=$('#bp-home');
   if(!box){box=document.createElement('section');box.className='bp';box.id='bp-home';$('main .hero').after(box)}
   const pct=s.counts.reduce((n,[num],i)=>n+(s.finished[i]?groups[i].flat().length:Math.min(num,groups[i].flat().length-1)),0)/879;
-  box.innerHTML=ribbon+'<progress aria-label="Workbook completion" max="879" value="'+Math.round(879*pct)+'"></progress><div class="bp-row"><small>'+Number((100*pct).toFixed(1))+'% complete</small><small>'+(s.next?s.next+' XP to '+levels[s.level][1]:'Highest level reached')+'</small></div><div class="bp-row"><a class="gold" href="'+resume(s)+'">Continue My Workbook →</a><a href="/journey/#garden">My Stewardship Journey</a></div>';
+  box.innerHTML=ribbon+'<progress aria-label="Workbook completion" max="879" value="'+Math.round(879*pct)+'"></progress><div class="bp-row"><small>'+Number((100*pct).toFixed(1))+'% complete</small><small>'+(s.next?s.next+' XP to '+levels[s.level][1]:'Highest level reached')+'</small></div><div class="bp-row"><a class="gold" href="'+resume(s)+'">Continue My Workbook →</a><a href="/journey/#garden">My Stewardship Homestead</a></div>';
   $('#section-grid')?.closest('section')?.setAttribute('id','workbook')
  }
  if(idx>=0&&$('.ffb-journey')&&!$('#bp-map')){
-  const wrap=document.createElement('div');wrap.id='bp-map';wrap.className='bp';wrap.innerHTML=window.BlueprintArt.map(idx)+'<div id="bp-score"></div><div class="bp-row"><a href="/journey/#garden">My garden</a><button id="bp-coach">Blueprint Coach</button></div>';
+  const wrap=document.createElement('div');wrap.id='bp-map';wrap.className='bp';wrap.innerHTML=window.BlueprintArt.map(idx)+'<div id="bp-score"></div><div class="bp-row"><a href="/journey/#garden">My Stewardship Homestead</a><button id="bp-coach">Blueprint Coach</button></div>';
   $('.ffb-journey-head').after(wrap);
   $('#bp-coach').onclick=()=>{
     const current=$('.lesson-panel.is-active');
@@ -241,9 +241,9 @@ function nav(){
  if(home&&!$('#workbook'))$('#section-grid')?.closest('section')?.setAttribute('id','workbook');
  if(home&&location.hash==='#workbook')$('#workbook')?.scrollIntoView();
 
- const links=[['/welcome/','Home'],['/welcome/#workbook','Workbook'],['/journey/#garden','My Journey'],['/journey/#store','Garden store']];
+ const links=[['/welcome/','Home'],['/welcome/#workbook','Workbook'],['/journey/#garden','Homestead']];
  const bar=document.createElement('nav');bar.id='bp-nav';bar.setAttribute('aria-label','Workbook shortcuts');
- bar.innerHTML=links.map(([url,label],i)=>'<a href="'+url+'"><span aria-hidden="true">'+['⌂','▤','♧','★'][i]+'</span>'+label+'</a>').join('');document.body.append(bar);
+ bar.innerHTML=links.map(([url,label],i)=>'<a href="'+url+'"><span aria-hidden="true">'+['⌂','▤','♧'][i]+'</span>'+label+'</a>').join('');document.body.append(bar);
  const m=$('.ffb-menu-items');
  if(m){
   const toggle=document.createElement('button');toggle.id='ffb-mode';toggle.type='button';
@@ -255,7 +255,6 @@ function nav(){
   };
   m.append(toggle);setMode(readMode())
  }
- if(m)for(let i of [3]){const a=document.createElement('a');a.href=links[i][0];a.textContent=links[i][1];m.prepend(a)}
 }
 addEventListener('DOMContentLoaded',nav);
 })();
