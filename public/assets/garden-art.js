@@ -34,7 +34,7 @@ window.BlueprintArt=(()=>{
  house(458,335,2.4)+pine(196,333,1.55)+pine(673,320,1.2),
  many(6,j=>house(93+j*139,310+16*(j%2),.86+(j%3)*.3))+birds,
  many(13,j=>{const h=65+j*j*39%150;return `<g transform="translate(${j*67+20},320)"><rect width="62" y="-${h}" height="${h}" fill="${['#214962','#b27250','#406379'][j%3]}"/>${many(Math.floor(h/23),r=>'<path stroke="#ffd481" stroke-width="8" stroke-dasharray="8 7" d="M9 -'+(r*23+15)+'h42"/>')}</g>`})];
- return base(names[i],0,[0,7,3,1,4,2,4,0][i],objects[i],true)
+ return base(names[i],0,[0,7,3,1,4,2,4,0][i],objects[i],true).replace('<svg ', '<svg preserveAspectRatio="none" ')
  }
  function garden(s,g){
  const has=n=>g.owned.includes(n)||g.owned.includes(6),n=s.completed,fruit=s.finished[6],style=([0,1,2,3,4,5,99,8][g.trees]<=n||g.trees===6&&has(4))?g.trees:0;

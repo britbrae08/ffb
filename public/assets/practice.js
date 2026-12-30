@@ -16,6 +16,14 @@ const drills=[
 ];
 function daily(n){
  if(n%2)return drills[Math.floor(n/2)%drills.length];
+ if(n%6===0){
+  const amount=(n%25+4)*12;
+  return ['A yearly fee costs $'+amount+'. Which monthly amount covers it in 12 equal parts?', [' $'+amount/6,'$'+amount/12,'$'+amount/4],1,'Divide by the number of months.','$'+amount+' divided by 12 is $'+amount/12+'.']
+ }
+ if(n%6===2){
+  const current=25*(n%17+1),goal=current+300,extra=50;
+  return ['You have $'+current+' toward a $'+goal+' target. How many $50 deposits close the gap?',['Four','Five','Six'],2,'Subtract the amount already saved.','The gap is $300. Six deposits of $50 cover it.']
+ }
  const a=100+n%24*10,b=10+n%9*5,i=n%3,choices=['$'+(a+b),'$'+a];choices.splice(i,0,'$'+(a-b));
  return ['You planned $'+a+' for groceries and spent $'+b+'. How much remains?',choices,i,'Subtract what was spent.',a+' − '+b+' = '+(a-b)+'.']
 }
@@ -25,7 +33,7 @@ const unlockTree=[0,1,2,3,4,5,99,8],unlockScene=[0,1,2,3,4,5,99,7];
 const isOwned=(g,i)=>g.owned.includes(6)||g.owned.includes(i);
 function quiz(a,i,isDay=false){
  const date=a.day(),[title,choices,answer,hint,why]=isDay?daily(date):drills[i];
- const d=a.modal(isDay?'Today’s challenge · 25 XP':'Practice · '+a.names[i],'<p>'+title+'</p><div class="choices">'+choices.map((x,k)=>'<button data-q="'+k+'">'+x+'</button>').join('')+'</div><details><summary>Get a hint</summary><p>'+hint+'</p></details><p id="bp-result" role="status"></p><a href="/blueprint/'+a.ids[(isDay?date%2?Math.floor(date/2)%drills.length:1:i)%8]+'/">Review lesson →</a>');
+ const d=a.modal(isDay?'Today’s challenge · 25 XP':'Practice · '+a.names[i],'<p>'+title+'</p><div class="choices">'+choices.map((x,k)=>'<button data-q="'+k+'">'+x+'</button>').join('')+'</div><details><summary>Get a hint</summary><p>'+hint+'</p></details><p id="bp-result" role="status"></p><a href="/blueprint/'+a.ids[isDay?(date%2?[0,1,2,3,4,5,6,7,1,0,1,1][Math.floor(date/2)%drills.length]:date%6===2?3:1):i]+'/">Review lesson →</a>');
  d.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{
   const output=$('#bp-result'),tag=isDay?'d'+date:'q'+i;
   if(+b.dataset.q!==answer){
@@ -66,7 +74,9 @@ window.renderBlueprint=(s,a)=>{
  const fingerprint=JSON.stringify([a.user,s.total,s.finished,s.skin,s.checks,g,d]);
  if(fingerprint===last)return;last=fingerprint;
  let hub=$('#bp-hub');if(!hub){hub=document.createElement('div');hub.id='bp-hub';hub.className='bp';$('#ffb-rewards').before(hub)}
- const prev=hub.querySelector(':focus')?.id;
+ const previousFocus=hub.querySelector(':focus');
+ const prev=previousFocus?.id;
+ const target=previousFocus?.matches('[data-mission]')?'[data-mission="'+previousFocus.dataset.mission+'"]':previousFocus?.matches('[data-buy]')?'[data-buy="'+previousFocus.dataset.buy+'"]':null;
  
  const lock=access?'':'disabled';
  const owned=i=>isOwned(g,i);
@@ -125,8 +135,10 @@ window.renderBlueprint=(s,a)=>{
  $('#bp-coaching').onchange=e=>a.change(g=>g.coach=e.target.checked);
  $('#bp-audio').onchange=e=>{a.change(g=>g.sound=e.target.checked);a.chime()};
  BlueprintTools.forest($('#bp-group'),s,a);
- if(prev)document.getElementById(prev)?.focus({preventScroll:true});
+ if(prev)document.getElementById(prev)?.focus({preventScroll:true});else if(target)hub.querySelector(target)?.focus({preventScroll:true});
  if(initial){initial=false;route()}
 };
 addEventListener('load',route);
+let calendarDay=new Date().toDateString();
+setInterval(()=>{if(calendarDay!==new Date().toDateString()&&!document.querySelector('dialog[open]')){calendarDay=new Date().toDateString();window.FFBRewards?.render()}},30000);
 })();

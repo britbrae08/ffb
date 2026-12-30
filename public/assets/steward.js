@@ -40,6 +40,15 @@ async function sync(){
  finally{if(token===epoch){writing=false;if(rev!==revision)void sync()}}
 }
 addEventListener('online',()=>{if(local()?.pending)void sync()});
+addEventListener('storage',e=>{
+ if(account&&e.key===key()&&e.newValue){
+  const fresh=local();
+  if(fresh?.updated>game.updated||!game.updated&&fresh?.updated){
+   game={...blank(),...fresh};delete game.pending;
+   window.FFBRewards?.render()
+  }
+ }
+});
 function log(){
  if(!account)return;
  let d=day(),last=game.days.at(-1);
@@ -154,7 +163,12 @@ function draw(){
  if(idx>=0&&$('.ffb-journey')&&!$('#bp-map')){
   const wrap=document.createElement('div');wrap.id='bp-map';wrap.className='bp';wrap.innerHTML=window.BlueprintArt.map(idx)+'<div id="bp-score"></div><div class="bp-row"><a href="/journey/#lesson-'+idx+'">◆ Practice · 10 XP</a><a href="/journey/#mission-'+idx+'">✦ Mission</a><a href="/journey/#prizes">▣ Prizes</a><button id="bp-coach">Blueprint Coach</button></div>';
   $('.ffb-journey-head').after(wrap);
-  $('#bp-coach').onclick=()=>modal('Blueprint Coach','<p>'+tips[idx]+'</p><p>'+tasks[idx]+'</p><p>Read '+verses[idx]+'.</p><a href="/journey/#settings">Coach settings</a>');
+  $('#bp-coach').onclick=()=>{
+    const current=$('.lesson-panel.is-active');
+    const pending=[...(current?.querySelectorAll('[data-answer]')||[])].filter(f=>!context.filled(context.rows.get(f.dataset.answer))).length;
+    const message=account&&pending?'<p>'+pending+' unanswered in this topic. Skip any fields that do not apply.</p>':'';
+    modal('Blueprint Coach','<p>'+tips[idx]+'</p>'+message+'<p>'+tasks[idx]+'</p><p>Read '+verses[idx]+'.</p><a href="/journey/#settings">Coach settings</a>');
+   };
   all('.ffb-map-stop').forEach((b,j)=>{
    const p=document.getElementById(b.getAttribute('aria-controls')),n=p.querySelectorAll('[data-answer]').length;
    const time=Math.max(1,Math.ceil(p.textContent.trim().split(/\s+/).length/185+n*.45));
