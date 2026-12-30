@@ -187,9 +187,15 @@ path.turn{transform-origin:0 0}
 #garden .gold-jumps{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px;margin:1rem 0}
 #garden .gold-jumps a{padding:.5rem .8rem;background:var(--foam);border-radius:20px;font-size:.87rem;text-decoration:none}
 #garden .gold-jumps a:hover{text-decoration:underline}
-#garden .gold-aisle{padding:1rem 0 0;border-top:1px solid #88a4b64d}
-#garden .gold-aisle h3{margin:0}
-#garden .gold-aisle:target h3{border-left:4px solid #eeb223;padding-left:10px}
+#garden .gold-aisle{border-top:1px solid #88a4b64d}
+#garden .gold-aisle summary{display:flex;align-items:center;gap:.6rem;list-style:none;flex-wrap:wrap}
+#garden .gold-aisle summary::-webkit-details-marker{display:none}
+#garden .gold-aisle summary::before{content:"";width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:rotate(-45deg);margin:0 5px}
+#garden .gold-aisle[open] summary::before{transform:rotate(45deg)}
+#garden .gold-aisle summary small{margin-left:auto}
+#garden .gold-aisle:target summary{box-shadow:inset 4px 0 #eeb223;padding-left:10px}
+#garden .gold-aisle .bp-shop{margin-top:0}
+@media(max-width:480px){#garden .gold-aisle summary{gap:4px 8px}#garden .gold-aisle summary small{width:100%;padding-left:30px}}
 #garden .gold-icon{font-size:1.8rem;line-height:1.3}
 #garden .bp-shop>div{min-width:0}
 #garden .bp-shop button:disabled{opacity:1;color:#405e72;border-color:transparent;background:#dfe8ef}

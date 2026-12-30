@@ -51,7 +51,13 @@
    const jump=()=>{
     const id=location.hash.slice(1),shop=/^(item|aisle)-\d+$/.test(id);
     if(id==='store'||shop)$('store').open=true;
+    const aisle=shop&&$(id)?.closest('.gold-aisle');
+    if(aisle)aisle.open=true;
     if(shop||['garden','store','certificate','ffb-rewards'].includes(id))$(id)?.scrollIntoView()
+   };
+   hub.onclick=e=>{
+    const shortcut=e.target.closest('.gold-jumps a');
+    if(shortcut)$(shortcut.hash.slice(1)).open=true
    };
    addEventListener('hashchange',jump);
    requestAnimationFrame(jump);
@@ -74,13 +80,14 @@
      <b>${name}</b><small>${held?'✓ Installed':!access?'Sign in to buy':short>0?fmt(short)+' more gold needed':'Available'}</small>
      <button type="button" data-buy="${id}" aria-label="${held?'Sell':'Buy'} ${name} for ${price} gold" ${!access||!held&&short>0?'disabled':''}>${held?'Sell · +':'Buy · '}${price} gold</button></div>`
   };
+  const expanded=groups.map((_,i)=>$('aisle-'+i)?.open);
   $('store').innerHTML=`<summary>Store · ${gold} gold</summary>
    <p>Earn ${a.goldPerStop} gold per checkpoint. Marking a lesson complete credits its remaining checkpoints once. All ${a.groups.flat().length} checkpoints earn ${fmt(max)} gold, enough for all ${a.catalog.length} upgrades.</p>
    <div class="bp-row gold-totals"><span>Earned <b>${fmt(s.earned)}</b></span><span>Spent <b>${fmt(inv.spent)}</b></span><span>Available <b>${gold} gold</b></span></div>
    ${inv.bundle?'<p>Your original garden bundle is listed as individual items at their share of the bundle price.</p>':''}
    ${s.gold<0?'<p>Your purchases stay in place. Earn '+fmt(-s.gold)+' gold or sell items to cover the difference before buying more.</p>':''}
    <nav class="gold-jumps" aria-label="Store categories">${groups.map(({name},i)=>`<a href="#aisle-${i}">${name.replace(' additions','')}</a>`).join('')}</nav>
-   ${groups.map(({name,items,count},i)=>`<section id="aisle-${i}" class="gold-aisle"><div class="bp-row"><h3>${name}</h3><small>${count} of ${items.length} installed</small></div><div class="bp-shop">${items.map(card).join('')}</div></section>`).join('')}`;
+   ${groups.map(({name,items,count},i)=>`<details id="aisle-${i}" class="gold-aisle"${expanded[i]?' open':''}><summary><span>${name}</span><small>${count} of ${items.length} installed</small></summary><div class="bp-shop">${items.map(card).join('')}</div></details>`).join('')}`;
   $('store').querySelectorAll('button').forEach(b=>b.onclick=()=>{
    const id=Number(b.dataset.buy),sold=inv.owns(id);
    const top=b.getBoundingClientRect?.().top;
